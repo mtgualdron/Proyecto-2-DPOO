@@ -185,7 +185,7 @@ public class Socio extends Usuario {
    }
    
    public Reserva reservarInstalacion(Instalacion i, LocalDateTime inicio, LocalDateTime fin,
-           int numeroJugadores, String modalidad) throws ClubException {
+            int numeroJugadores, String modalidad) throws ClubException {
 	   if (i == null) {
 		   throw new ClubException("Elige la instalación que quieres reservar.");
 	   }
@@ -221,7 +221,14 @@ public class Socio extends Usuario {
    	}
    
    private DisciplinaIndividual buscarDisciplinaDe(Instalacion i) {
-	// TODO Auto-generated method stub
+        List<InscripcionIndividual> inscripciones = getInscripciones();
+        for (InscripcionIndividual ins : inscripciones){
+            DisciplinaIndividual disciplina = ins.getDisciplina();
+            List<Instalacion> instalacionDisciplina = disciplina.getInstalaciones();
+            if (instalacionDisciplina.contains(i)){
+                return disciplina;
+            }
+        }
 	return null;
 }
 

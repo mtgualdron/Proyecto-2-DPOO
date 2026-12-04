@@ -72,7 +72,7 @@ public class PersistenciaTiendaCafeteria {
                 String categoria = partes[1];
                 double precio = Double.parseDouble(partes[2]);
                 int cantidad = Integer.parseInt(partes[3]);
-                String ubicacion = partes[5];
+                String ubicacion = partes[4];
                 Articulo nuevoArticulo = new Articulo(nombre, categoria, precio, cantidad, ubicacion);
                 tienda.agregarArticulo(nuevoArticulo);
             }

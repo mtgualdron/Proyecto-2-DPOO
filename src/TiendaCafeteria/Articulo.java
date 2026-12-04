@@ -66,7 +66,7 @@ public class Articulo {
         nuevaUbicacion = nuevaUbicacion.trim();
         if (nuevaUbicacion.equals(null) || nuevaUbicacion.isBlank()){
             throw new UbicacionInvalidaException("No se ingresó una ubicación valida. Verifique que el campo no esté vacío.");}
-        this.ubicacion = nuevaUbicacion;
+        this.ubicacion = nuevaUbicacion.trim();
 
         }
     public void abastecer(int cantidad) throws CantidadInvalidaException{
