@@ -95,11 +95,38 @@ public class SesionesEntrenamiento {
     }
 
 
-public List<Asistencia> getAsistencias() {
-    return Collections.unmodifiableList(asistencias);
+    public List<Asistencia> getAsistencias() {
+        return Collections.unmodifiableList(asistencias);
 }
     
     public List<Socio> getJugConvocados() {
         return Collections.unmodifiableList(jugConvocados);
     }
+
+
+    public LocalDate getFecha() {
+        return fecha;
+    }
+
+
+    public LocalTime getHora() {
+        return hora;
+    }
+
+
+    public int getDuracion() {
+        return duracion;
+    }
+
+
+    public Entrenador getEntrenador() {
+        return entrenador;
+    }
+
+
+    public Instalacion getInstalacion() {
+        return instalacion;
+    }
+
+    
 }

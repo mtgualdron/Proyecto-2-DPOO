@@ -3,7 +3,7 @@ package DeporteConjunto;
 import Excepciones.ClubException;
 
 public class DeporteConjunto {
-	 public static final String FUTBOL = "FUTBOL";
+	 public static final String FUTBOL = "Fútbol";
 	    public static final String BALONCESTO = "BALONCESTO";
 	    public static final String VOLEIBOL = "VOLEIBOL";
 
