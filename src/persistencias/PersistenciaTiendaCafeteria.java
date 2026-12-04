@@ -35,6 +35,8 @@ public class PersistenciaTiendaCafeteria {
         cargarBebidas(cafe, carpeta);
         cargarSnacks(cafe, carpeta);
         cargarVentas(seneca, carpeta);
+        seneca.setCafeteria(cafe);
+        seneca.setTienda(tienda);
 
     }
 
@@ -46,7 +48,7 @@ public class PersistenciaTiendaCafeteria {
                 linea = linea.trim();
                 if (linea.isEmpty() || linea.startsWith("#")){
                     continue;}
-                String[] partes = linea.split(SEPARADOR);
+                String[] partes = linea.split(SEPARADOR, -1);
                 String nombre = partes[0];
                 boolean caliente = Boolean.parseBoolean(partes[1]);
                 double precio = Double.parseDouble(partes[2]);
@@ -67,7 +69,7 @@ public class PersistenciaTiendaCafeteria {
                 linea = linea.trim();
                 if (linea.isEmpty() || linea.startsWith("#")){
                     continue;}
-                String[] partes = linea.split(SEPARADOR);  
+                String[] partes = linea.split(SEPARADOR, -1);  
                 String nombre = partes[0];
                 String categoria = partes[1];
                 double precio = Double.parseDouble(partes[2]);
@@ -89,7 +91,7 @@ public class PersistenciaTiendaCafeteria {
                 linea = linea.trim();
                 if (linea.isEmpty() || linea.startsWith("#")){
                     continue;}
-                String[] partes = linea.split(SEPARADOR); 
+                String[] partes = linea.split(SEPARADOR, -1); 
                 String nombre = partes[0];
                 double precio = Double.parseDouble(partes[1]);
                 Snack nuevoSnack = new Snack(nombre, precio);
@@ -110,24 +112,24 @@ public class PersistenciaTiendaCafeteria {
             }
         }
     private void cargarVentas(Club seneca, String carpeta) throws IOException, PersistenciaException{
-        String ruta = carpeta +"/" + ARCHIVO_SNACKS;
+        String ruta = carpeta +"/" + ARCHIVO_VENTAS;
         try (BufferedReader reader = new BufferedReader(new FileReader(ruta))){
             String linea;
             while ((linea = reader.readLine()) != null){
                 linea = linea.trim();
                 if (linea.isEmpty() || linea.startsWith("#")){
                     continue;}
-                String[] partes = linea.split(SEPARADOR);
+                String[] partes = linea.split(SEPARADOR, -1);
                 String loginComprador = partes[0];
                 String rubro = partes[1];
-                LocalDate fecha = LocalDate.parse(partes[2]);
+                LocalDateTime fecha = LocalDateTime.parse(partes[2]);
                 double valor = Double.parseDouble(partes[3]);
                 double impuesto = Double.parseDouble(partes[4]);
                 double propina = Double.parseDouble(partes[5]);
                 double descuento = Double.parseDouble(partes[6]);
                 int puntosRedimidos = Integer.parseInt(partes[7]);
                 Usuario comprador = seneca.buscarUsuario(loginComprador);
-                Venta nuevaVenta = new Venta(fecha, rubro, valor, descuento, impuesto, propina, comprador);
+                Venta nuevaVenta = new Venta(fecha.toLocalDate(), rubro, valor, descuento, impuesto, propina, comprador);
                 seneca.agregarVenta(nuevaVenta);
 
                 }
@@ -162,7 +164,7 @@ public class PersistenciaTiendaCafeteria {
         String ruta = carpeta + "/" + ARCHIVO_ARTICULOS;
         try(PrintWriter escritor = new PrintWriter(new FileWriter(ruta))){ 
             for (Articulo a : tienda.getArticulosDisponibles()){
-                String linea = a.getNombre() + SEPARADOR + a.getCategoria() + SEPARADOR + a.getPrecio() + SEPARADOR + a.getCantidadDisponible() + SEPARADOR + "Tienda Central";
+                String linea = a.getNombre() + SEPARADOR + a.getCategoria() + SEPARADOR + a.getPrecio() + SEPARADOR + a.getCantidadDisponible() + SEPARADOR + a.getUbicacion();
                 escritor.println(linea);
             }
         }
@@ -194,7 +196,7 @@ public class PersistenciaTiendaCafeteria {
         String ruta = carpeta + "/" + ARCHIVO_VENTAS;
         try(PrintWriter escritor = new PrintWriter(new FileWriter(ruta))){ 
             for (Venta v : seneca.getVentas()){
-                String linea = v.getComprador().getLogin() + SEPARADOR+ v.getFecha() + SEPARADOR + v.getValor() + SEPARADOR + v.getImpuesto() + SEPARADOR + v.getPropina() + v.getDescuento() + SEPARADOR + "0" + "0";
+                String linea = v.getComprador().getLogin() + SEPARADOR + v.getRubro() + SEPARADOR+ v.getFecha() +  "T00:00" + SEPARADOR +  v.getValor() + SEPARADOR + v.getImpuesto() + SEPARADOR + v.getPropina() + SEPARADOR + v.getDescuento() + SEPARADOR + "0" + SEPARADOR+ "0";
                 escritor.println(linea);
             }
         }

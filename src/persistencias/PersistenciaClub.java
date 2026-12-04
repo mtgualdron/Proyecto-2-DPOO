@@ -18,6 +18,8 @@ public class PersistenciaClub {
         Club seneca = new Club();
         try{
             new PersistenciaUsuarios().cargarUsuarios(seneca, carpeta);
+            new PersistenciaDeportes().cargarDeportes(seneca, carpeta);
+            new PersistenciaTiendaCafeteria().cargarTiendaCafeteria(seneca, carpeta);
         } catch (IOException exc){
             throw new PersistenciaException("No se pudieron cargar los datos. Error: " + exc);
         }
@@ -28,6 +30,8 @@ public class PersistenciaClub {
     public void guardarClub(Club seneca) throws PersistenciaException{
         try{
             new PersistenciaUsuarios().guardarUsuarios(seneca, carpeta);
+            new PersistenciaDeportes().guardarDeportes(seneca, carpeta);
+            new PersistenciaTiendaCafeteria().guardarTiendaCafeteria(seneca, carpeta);
         } catch (IOException exc){
             throw new PersistenciaException("No se pudieron guardar los datos. Error: "+ exc);
         }
