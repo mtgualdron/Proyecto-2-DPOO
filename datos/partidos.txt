@@ -1,2 +1,11 @@
 # id;tipo;fecha(AAAA-MM-DD);equipoLocal;equipoVisitante;marcadorLocal;marcadorVisitante
 1;INTERNO;2026-10-10;Águilas;Búhos;2;2
+2;INTERNO;2026-10-17;Águilas;Leones;3;1
+3;INTERNO;2026-10-18;Búhos;Leones;1;0
+4;INTERNO;2026-10-24;Búhos;Águilas;0;2
+5;INTERNO;2026-10-31;Leones;Águilas;2;2
+6;INTERNO;2026-11-01;Leones;Búhos;1;3
+7;INTERNO;2026-11-07;Águilas;Búhos;1;2
+8;INTERNO;2026-11-14;Águilas;Leones;4;0
+9;INTERNO;2026-11-15;Búhos;Leones;2;2
+10;INTERNO;2026-11-21;Leones;Águilas;3;1

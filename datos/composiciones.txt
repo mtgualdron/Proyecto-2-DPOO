@@ -13,3 +13,17 @@ Búhos;b4;Defensa;4
 Búhos;b5;Defensa;5
 Búhos;b6;Defensa;6
 Búhos;b7;Defensa;7
+Leones;c1;Arquero;11
+Leones;c2;Defensa;12
+Leones;c3;Defensa;13
+Leones;c4;Mediocampista;14
+Leones;c5;Mediocampista;15
+Leones;c6;Delantero;16
+Leones;c7;Delantero;17
+Juveniles;j1;Arquero;21
+Juveniles;j2;Defensa;22
+Juveniles;j3;Defensa;23
+Juveniles;j4;Mediocampista;24
+Juveniles;j5;Mediocampista;25
+Juveniles;j6;Delantero;26
+Juveniles;j7;Delantero;27
