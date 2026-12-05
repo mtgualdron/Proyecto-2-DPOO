@@ -23,6 +23,31 @@ public class Turno{
 		this.dia = dia;
 		this.hora = hora;
 		this.empleado = empleado;
+		this.estado = EstadoSolicitud.NINGUNA;
+	}
+
+	public static final String[] DIAS = {"LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES", "SABADO", "DOMINGO"};
+
+	public static String diaEnEspanol(DayOfWeek dia) {
+		return dia == null ? "" : DIAS[dia.getValue() - 1];
+	}
+
+	public static DayOfWeek diaDesdeTexto(String texto) {
+		if (texto == null) {
+			throw new ClubException("Indica el día del turno.");
+		}
+		String limpio = texto.trim().toUpperCase().replace("É", "E").replace("Á", "A");
+		for (int i = 0; i < DIAS.length; i++) {
+			if (DIAS[i].equals(limpio)) {
+				return DayOfWeek.of(i + 1);
+			}
+		}
+		return DayOfWeek.valueOf(limpio);
+	}
+
+	@Override
+	public String toString() {
+		return diaEnEspanol(dia) + " " + hora;
 	}
 	
     public boolean coincideCon(DayOfWeek otroDia, LocalTime otraHora) {

@@ -27,3 +27,23 @@
 26;2026-11-25;16:00;90;coach2;Cancha Principal
 27;2026-11-26;16:00;90;coach;Cancha Principal
 28;2026-11-27;15:00;90;coach2;Cancha Principal
+29;2026-10-12;17:00;90;coach2;Coliseo
+30;2026-10-15;18:00;90;coach2;Coliseo
+31;2026-10-19;17:00;90;coach2;Coliseo
+32;2026-10-22;18:00;90;coach2;Coliseo
+33;2026-10-26;17:00;90;coach2;Coliseo
+34;2026-10-29;18:00;90;coach2;Coliseo
+35;2026-11-02;17:00;90;coach2;Coliseo
+36;2026-11-05;18:00;90;coach2;Coliseo
+37;2026-11-09;17:00;90;coach2;Coliseo
+38;2026-11-12;18:00;90;coach2;Coliseo
+39;2026-11-16;17:00;90;coach2;Coliseo
+40;2026-11-19;18:00;90;coach2;Coliseo
+41;2026-11-23;17:00;90;coach2;Coliseo
+42;2026-11-26;18:00;90;coach2;Coliseo
+43;2026-12-07;17:00;90;coach2;Coliseo
+44;2026-12-08;18:00;90;coach;Cancha Principal
+45;2026-12-09;16:00;90;coach2;Cancha Principal
+46;2026-12-10;16:00;90;coach;Cancha Principal
+47;2026-12-11;15:00;90;coach2;Cancha Principal
+48;2026-12-14;18:00;90;coach;Cancha Principal

@@ -1,0 +1,96 @@
+# id;disciplina;loginJugadorA;loginJugadorB;fecha;loginGanador(o -)
+1;Tenis de mesa;sofia;andres;2026-09-07;sofia
+2;Tenis;camila;juan;2026-09-10;camila
+3;Tenis;laura;sofia;2026-09-10;laura
+4;Tenis;maria;juan;2026-09-13;maria
+5;Pádel;diego;juan;2026-09-13;diego
+6;Pádel;juan;laura;2026-09-13;juan
+7;Tenis de mesa;sofia;andres;2026-09-13;andres
+8;Tenis;juan;camila;2026-09-14;camila
+9;Tenis de mesa;pedro;andres;2026-09-14;andres
+10;Pádel;juan;diego;2026-09-15;diego
+11;Tenis;andres;camila;2026-09-16;andres
+12;Tenis;camila;juan;2026-09-17;camila
+13;Pádel;valentina;laura;2026-09-18;laura
+14;Tenis de mesa;andres;pedro;2026-09-20;andres
+15;Tenis de mesa;maria;pedro;2026-09-21;maria
+16;Tenis;laura;andres;2026-09-22;andres
+17;Tenis;camila;juan;2026-09-22;juan
+18;Pádel;valentina;laura;2026-09-23;valentina
+19;Tenis de mesa;diego;andres;2026-09-24;andres
+20;Tenis;sofia;juan;2026-09-26;juan
+21;Pádel;diego;valentina;2026-09-26;diego
+22;Tenis;andres;sofia;2026-09-29;andres
+23;Tenis;laura;andres;2026-09-29;laura
+24;Pádel;valentina;juan;2026-09-29;valentina
+25;Tenis;andres;juan;2026-10-01;juan
+26;Pádel;valentina;laura;2026-10-01;laura
+27;Tenis de mesa;pedro;andres;2026-10-02;andres
+28;Tenis de mesa;andres;sofia;2026-10-04;andres
+29;Tenis;sofia;andres;2026-10-05;andres
+30;Tenis;juan;sofia;2026-10-05;juan
+31;Tenis de mesa;pedro;sofia;2026-10-05;pedro
+32;Pádel;valentina;juan;2026-10-06;valentina
+33;Tenis de mesa;pedro;sofia;2026-10-06;pedro
+34;Tenis;sofia;laura;2026-10-09;laura
+35;Pádel;diego;camila;2026-10-10;diego
+36;Pádel;diego;laura;2026-10-12;diego
+37;Tenis de mesa;andres;maria;2026-10-13;andres
+38;Tenis de mesa;sofia;maria;2026-10-15;maria
+39;Tenis;laura;camila;2026-10-16;camila
+40;Tenis;maria;laura;2026-10-17;laura
+41;Tenis;camila;laura;2026-10-18;camila
+42;Pádel;juan;camila;2026-10-18;camila
+43;Tenis de mesa;andres;maria;2026-10-19;andres
+44;Tenis;laura;sofia;2026-10-20;laura
+45;Pádel;valentina;diego;2026-10-20;valentina
+46;Pádel;valentina;laura;2026-10-20;valentina
+47;Tenis;sofia;maria;2026-10-21;sofia
+48;Tenis de mesa;andres;maria;2026-10-21;andres
+49;Tenis;sofia;andres;2026-10-23;andres
+50;Tenis;camila;laura;2026-10-27;laura
+51;Pádel;laura;valentina;2026-10-27;laura
+52;Tenis de mesa;maria;andres;2026-10-27;andres
+53;Tenis;laura;sofia;2026-10-29;laura
+54;Tenis;camila;andres;2026-10-30;andres
+55;Tenis de mesa;maria;diego;2026-10-31;maria
+56;Pádel;valentina;diego;2026-11-01;diego
+57;Pádel;valentina;juan;2026-11-02;juan
+58;Tenis;maria;andres;2026-11-04;maria
+59;Pádel;camila;juan;2026-11-04;camila
+60;Tenis de mesa;maria;sofia;2026-11-05;maria
+61;Tenis;sofia;andres;2026-11-06;sofia
+62;Tenis;maria;juan;2026-11-06;maria
+63;Tenis de mesa;maria;sofia;2026-11-07;sofia
+64;Pádel;valentina;diego;2026-11-09;diego
+65;Tenis de mesa;maria;diego;2026-11-10;diego
+66;Pádel;valentina;laura;2026-11-11;valentina
+67;Tenis de mesa;pedro;sofia;2026-11-11;sofia
+68;Tenis;sofia;andres;2026-11-12;sofia
+69;Tenis;camila;juan;2026-11-14;camila
+70;Tenis;sofia;maria;2026-11-15;maria
+71;Tenis;sofia;juan;2026-11-17;juan
+72;Tenis;maria;laura;2026-11-17;laura
+73;Tenis;juan;maria;2026-11-20;maria
+74;Tenis de mesa;pedro;maria;2026-11-20;pedro
+75;Tenis de mesa;sofia;diego;2026-11-20;diego
+76;Pádel;diego;laura;2026-11-21;diego
+77;Pádel;valentina;diego;2026-11-22;diego
+78;Tenis;juan;laura;2026-11-23;laura
+79;Tenis de mesa;sofia;maria;2026-11-25;sofia
+80;Pádel;laura;diego;2026-11-26;diego
+81;Tenis;juan;camila;2026-11-27;camila
+82;Tenis de mesa;pedro;sofia;2026-11-27;sofia
+83;Tenis;andres;maria;2026-11-28;maria
+84;Pádel;laura;diego;2026-11-28;diego
+85;Pádel;juan;laura;2026-11-30;laura
+86;Tenis de mesa;maria;sofia;2026-11-30;maria
+87;Tenis;maria;sofia;2026-12-03;maria
+88;Pádel;valentina;camila;2026-12-03;camila
+89;Tenis;juan;laura;2026-12-04;laura
+90;Tenis;camila;juan;2026-12-05;juan
+91;Tenis de mesa;diego;sofia;2026-12-05;diego
+92;Tenis;andres;maria;2026-12-07;-
+93;Pádel;diego;juan;2026-12-08;-
+94;Tenis de mesa;maria;diego;2026-12-09;-
+95;Tenis;juan;laura;2026-12-11;-

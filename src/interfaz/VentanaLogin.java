@@ -149,7 +149,7 @@ public class VentanaLogin extends JFrame {
         JPanel pie = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 6));
         pie.setBackground(Estilo.MENU);
         pie.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Estilo.BORDE));
-        String carpeta = ctx.getPersistencia().getCarpeta();
+        String carpeta = ctx.getPersistencia().CARPETA_DATOS;
         pie.add(Estilo.etiquetaSecundaria("Datos cargados desde /" + carpeta + "   |   Versión Proyecto 3"));
         return pie;
     }

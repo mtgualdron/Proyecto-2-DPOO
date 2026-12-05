@@ -87,6 +87,27 @@ public abstract class Empleado extends Usuario{
         return limpia;
     }
     
+    public void restaurarSugerencia(String descripcion, boolean aprobada) {
+        if (descripcion == null || descripcion.isBlank()) {
+            return;
+        }
+        if (aprobada) {
+            sugerenciasAprobadas.add(descripcion.trim());
+        } else {
+            sugerenciasPendientes.add(descripcion.trim());
+        }
+    }
+
+    public List<Turno> getSolicitudesPendientes() {
+        List<Turno> pendientes = new ArrayList<>();
+        for (Turno t : turnos) {
+            if (t.estaPendiente()) {
+                pendientes.add(t);
+            }
+        }
+        return pendientes;
+    }
+
     void resolverSugerencia(String sugerencia, boolean aprobar) throws ClubException {
         if (sugerencia == null || !sugerenciasPendientes.contains(sugerencia.trim())) {
             throw new ClubException("No encontramos esa sugerencia entre las pendientes de " + getLogin() + ".");

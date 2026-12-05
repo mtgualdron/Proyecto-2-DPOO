@@ -1,0 +1,5 @@
+# competencia;equipoClub;loginsNomina(separados por coma)
+Liga Universitaria de Fútbol;Águilas;a1,a2,a3,a4,a5,a6,a7
+Liga Universitaria de Fútbol;Leones;c1,c2,c3,c4,c5,c6,c7
+Copa Interclubes;Búhos;b1,b2,b3,b4,b5,b6,b7
+Torneo Universitario de Baloncesto;Halcones;k1,k2,k3,k4,k5,k6

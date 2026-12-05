@@ -3,6 +3,7 @@ package club;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,60 +14,46 @@ import DeporteConjunto.DeporteConjunto;
 import DeporteConjunto.Equipo;
 import DeporteIndividual.DisciplinaIndividual;
 import DeporteIndividual.Instalacion;
+import DeporteIndividual.PartidoPractica;
+import DeporteIndividual.Reserva;
 import Entrenamiento.SesionesEntrenamiento;
+import Excepciones.ClubException;
 import Partidos.Partido;
+import TiendaCafeteria.Articulo;
+import TiendaCafeteria.Bebida;
 import TiendaCafeteria.Cafeteria;
+import TiendaCafeteria.Snack;
 import TiendaCafeteria.TiendaDeportiva;
 import TiendaCafeteria.Venta;
 import Usuarios.Administrador;
 import Usuarios.Empleado;
 import Usuarios.Entrenador;
 import Usuarios.Fisioterapeuta;
+import Usuarios.RegistroMedico;
 import Usuarios.Socio;
+import Usuarios.Turno;
 import Usuarios.Usuario;
 
-/**
- * Raíz del modelo del Club Deportivo Séneca.
- * Es dueña de las colecciones principales del sistema y es el punto
- * desde el que la persistencia carga y guarda el estado completo.
- * No conoce archivos ni la consola.
- */
 public class Club {
 
-    // ---------------------------------------------------------------
-    // Colecciones indexadas por su identificador
-    // (LinkedHashMap conserva el orden de inserción, útil al guardar)
-    // ---------------------------------------------------------------
+    private final Map<String, Usuario> usuarios = new LinkedHashMap<>();
+    private final Map<String, DeporteConjunto> deportes = new LinkedHashMap<>();
+    private final Map<String, Categoria> categorias = new LinkedHashMap<>();
+    private final Map<String, Equipo> equipos = new LinkedHashMap<>();
+    private final Map<String, Competencia> competencias = new LinkedHashMap<>();
+    private final Map<String, DisciplinaIndividual> disciplinas = new LinkedHashMap<>();
+    private final Map<String, Instalacion> instalaciones = new LinkedHashMap<>();
 
-    private final Map<String, Usuario> usuarios = new LinkedHashMap<>();                  // por login
-    private final Map<String, DeporteConjunto> deportes = new LinkedHashMap<>();          // por nombre
-    private final Map<String, Categoria> categorias = new LinkedHashMap<>();             // por nombre
-    private final Map<String, Equipo> equipos = new LinkedHashMap<>();                   // por nombre
-    private final Map<String, Competencia> competencias = new LinkedHashMap<>();         // por nombre
-    private final Map<String, DisciplinaIndividual> disciplinas = new LinkedHashMap<>(); // por nombre
-    private final Map<String, Instalacion> instalaciones = new LinkedHashMap<>();        // por nombre
-
-    // Colecciones sin identificador natural: se guardan como listas
     private final List<Partido> partidos = new ArrayList<>();
+    private final List<PartidoPractica> practicas = new ArrayList<>();
     private final List<SesionesEntrenamiento> sesiones = new ArrayList<>();
     private final List<Venta> ventas = new ArrayList<>();
 
-    // Únicas en el club
     private TiendaDeportiva tienda;
     private Cafeteria cafeteria;
 
-    
-    // ---------------------------------------------------------------
-    // Constructor
-    // ---------------------------------------------------------------
-
     public Club() {
-        // El club arranca vacío; la persistencia lo llena al cargar.
     }
-
-    // ---------------------------------------------------------------
-    // Usuarios
-    // ---------------------------------------------------------------
 
     public void agregarUsuario(Usuario u) {
         agregarSinRepetir(usuarios, u.getLogin(), u, "usuario");
@@ -76,13 +63,27 @@ public class Club {
         return usuarios.get(login);
     }
 
-    /** Devuelve el usuario si login y contraseña coinciden; si no, null. */
+    public boolean existeLogin(String login) {
+        if (login == null) {
+            return false;
+        }
+        for (String existente : usuarios.keySet()) {
+            if (existente.equalsIgnoreCase(login.trim())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public Usuario autenticar(String login, String contrasena) {
         Usuario u = usuarios.get(login);
-        if (u != null && u.verificar(login, contrasena)) {
-            return u;
+        if (u == null || !u.verificar(login, contrasena)) {
+            return null;
         }
-        return null;
+        if (u instanceof Socio && !((Socio) u).isActivo()) {
+            return null;
+        }
+        return u;
     }
 
     public Collection<Usuario> getUsuarios() {
@@ -96,6 +97,16 @@ public class Club {
 
     public List<Socio> getSocios() {
         return filtrarUsuarios(Socio.class);
+    }
+
+    public List<Socio> getSociosActivos() {
+        List<Socio> activos = new ArrayList<>();
+        for (Socio s : getSocios()) {
+            if (s.isActivo()) {
+                activos.add(s);
+            }
+        }
+        return activos;
     }
 
     public List<Empleado> getEmpleados() {
@@ -114,7 +125,6 @@ public class Club {
         return filtrarUsuarios(Administrador.class);
     }
 
-    /** Busca al empleado dueño de un código de descuento (para la tienda y la cafetería). */
     public Empleado buscarEmpleadoPorCodigo(String codigo) {
         for (Empleado e : getEmpleados()) {
             if (e.esCodigoEmpleado(codigo)) {
@@ -124,9 +134,22 @@ public class Club {
         return null;
     }
 
-    // ---------------------------------------------------------------
-    // Deportes de conjunto
-    // ---------------------------------------------------------------
+    public List<Turno> getSolicitudesTurnoPendientes() {
+        List<Turno> pendientes = new ArrayList<>();
+        for (Empleado e : getEmpleados()) {
+            pendientes.addAll(e.getSolicitudesPendientes());
+        }
+        return pendientes;
+    }
+
+    public List<RegistroMedico> getRegistrosMedicos() {
+        List<RegistroMedico> registros = new ArrayList<>();
+        for (Fisioterapeuta f : getFisioterapeutas()) {
+            registros.addAll(f.getRegistros());
+        }
+        registros.sort(Comparator.comparing(RegistroMedico::getFecha).reversed());
+        return registros;
+    }
 
     public void agregarDeporte(DeporteConjunto d) {
         agregarSinRepetir(deportes, d.getNombre(), d, "deporte");
@@ -164,9 +187,15 @@ public class Club {
         return Collections.unmodifiableCollection(equipos.values());
     }
 
-    // ---------------------------------------------------------------
-    // Competencias
-    // ---------------------------------------------------------------
+    public List<Equipo> getEquiposActivos() {
+        List<Equipo> activos = new ArrayList<>();
+        for (Equipo e : equipos.values()) {
+            if (e.isActivo()) {
+                activos.add(e);
+            }
+        }
+        return activos;
+    }
 
     public void agregarCompetencia(Competencia c) {
         agregarSinRepetir(competencias, c.getNombre(), c, "competencia");
@@ -179,10 +208,6 @@ public class Club {
     public Collection<Competencia> getCompetencias() {
         return Collections.unmodifiableCollection(competencias.values());
     }
-
-    // ---------------------------------------------------------------
-    // Academias individuales
-    // ---------------------------------------------------------------
 
     public void agregarDisciplina(DisciplinaIndividual d) {
         agregarSinRepetir(disciplinas, d.getNombre(), d, "disciplina");
@@ -208,9 +233,14 @@ public class Club {
         return Collections.unmodifiableCollection(instalaciones.values());
     }
 
-    // ---------------------------------------------------------------
-    // Partidos, entrenamientos y ventas
-    // ---------------------------------------------------------------
+    public List<Reserva> getReservas() {
+        List<Reserva> todas = new ArrayList<>();
+        for (Instalacion i : instalaciones.values()) {
+            todas.addAll(i.getReservas());
+        }
+        todas.sort(Comparator.comparing(Reserva::getInicio));
+        return todas;
+    }
 
     public void agregarPartido(Partido p) {
         partidos.add(p);
@@ -218,6 +248,36 @@ public class Club {
 
     public List<Partido> getPartidos() {
         return Collections.unmodifiableList(partidos);
+    }
+
+    public List<Partido> getPartidosDe(Equipo equipo) {
+        List<Partido> resultado = new ArrayList<>();
+        for (Partido p : partidos) {
+            if (p.participa(equipo)) {
+                resultado.add(p);
+            }
+        }
+        return resultado;
+    }
+
+    public void agregarPractica(PartidoPractica p) {
+        if (p != null && !practicas.contains(p)) {
+            practicas.add(p);
+        }
+    }
+
+    public List<PartidoPractica> getPracticas() {
+        return Collections.unmodifiableList(practicas);
+    }
+
+    public List<PartidoPractica> getPracticasDe(Socio socio) {
+        List<PartidoPractica> resultado = new ArrayList<>();
+        for (PartidoPractica p : practicas) {
+            if (p.participa(socio)) {
+                resultado.add(p);
+            }
+        }
+        return resultado;
     }
 
     public void agregarSesion(SesionesEntrenamiento s) {
@@ -236,9 +296,23 @@ public class Club {
         return Collections.unmodifiableList(ventas);
     }
 
-    // ---------------------------------------------------------------
-    // Tienda y cafetería
-    // ---------------------------------------------------------------
+    public Venta venderEnTienda(Usuario comprador, Map<Articulo, Integer> articulos, String codigo, int puntos) {
+        if (tienda == null) {
+            throw new ClubException("La tienda del club no está disponible.");
+        }
+        Venta venta = tienda.vender(comprador, articulos, codigo, puntos, getEmpleados());
+        ventas.add(venta);
+        return venta;
+    }
+
+    public Venta venderEnCafeteria(Usuario comprador, List<Bebida> bebidas, List<Snack> snacks, double propina) {
+        if (cafeteria == null) {
+            throw new ClubException("La cafetería del club no está disponible.");
+        }
+        Venta venta = cafeteria.vender(comprador, bebidas, snacks, propina);
+        ventas.add(venta);
+        return venta;
+    }
 
     public TiendaDeportiva getTienda() {
         return tienda;
@@ -255,10 +329,6 @@ public class Club {
     public void setCafeteria(Cafeteria cafeteria) {
         this.cafeteria = cafeteria;
     }
-
-    // ---------------------------------------------------------------
-    // Auxiliares privados
-    // ---------------------------------------------------------------
 
     private <T> void agregarSinRepetir(Map<String, T> mapa, String id, T objeto, String tipo) {
         if (mapa.containsKey(id)) {

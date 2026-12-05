@@ -27,3 +27,15 @@ Juveniles;j4;Mediocampista;24
 Juveniles;j5;Mediocampista;25
 Juveniles;j6;Delantero;26
 Juveniles;j7;Delantero;27
+Halcones;k1;Base;4
+Halcones;k2;Escolta;5
+Halcones;k3;Alero;6
+Halcones;k4;Ala-pívot;7
+Halcones;k5;Pívot;8
+Halcones;k6;Alero;9
+Pumas;m1;Base;10
+Pumas;m2;Escolta;11
+Pumas;m3;Alero;12
+Pumas;m4;Ala-pívot;13
+Pumas;m5;Pívot;14
+Pumas;m6;Alero;15

@@ -27,6 +27,8 @@ public abstract class Usuario {
 	}
 
 
+	public abstract String getRol();
+
 	public String getContraseña() {
 		return contraseña;
 	}
@@ -108,6 +110,17 @@ public abstract class Usuario {
 		}
 		historialdecompras.add(v);
 		acumularPuntos(v.calcularTotal());
+	}
+
+	public void restaurarCompra(Venta v) {
+		if (v != null && !historialdecompras.contains(v)) {
+			historialdecompras.add(v);
+		}
+	}
+
+	@Override
+	public String toString() {
+		return login;
 	}
 
 }

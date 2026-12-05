@@ -35,5 +35,9 @@ public class Bebida {
     public void setCaliente(boolean caliente) {
         this.caliente = caliente;
     }
-}
 
+    @Override
+    public String toString() {
+        return nombre;
+    }
+}

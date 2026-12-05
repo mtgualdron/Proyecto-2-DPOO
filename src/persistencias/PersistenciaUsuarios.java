@@ -7,6 +7,7 @@ import java.io.PrintWriter;
 import java.io.FileWriter;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 import Usuarios.*;
 import Excepciones.*;
@@ -20,7 +21,7 @@ public class PersistenciaUsuarios {
 
     public void cargarUsuarios(Club seneca, String carpeta) throws IOException, PersistenciaException{
         String ruta = carpeta + "/" + ARCHIVO;
-        try (BufferedReader reader = new BufferedReader(new FileReader(ruta))){
+        try (BufferedReader reader = new BufferedReader(new FileReader(ruta, StandardCharsets.UTF_8))){
             String linea = "";
             while ((linea = reader.readLine()) != null){
                 linea = linea.trim();
@@ -39,6 +40,7 @@ public class PersistenciaUsuarios {
                     Socio nuevoSocio = new Socio(login, password, edad);
                     nuevoSocio.setFisicoApto(aptoFisico);
                     nuevoSocio.setPuntosFidelidad(puntosFidelidad);
+                    nuevoSocio.setActivo(Boolean.parseBoolean(ArchivoTexto.columna(partes, 6, "true")));
                     seneca.agregarUsuario(nuevoSocio);
                 }
                 else if (tipoUsuario.equals("ENTRENADOR")){
@@ -65,11 +67,12 @@ public class PersistenciaUsuarios {
     }
     public void guardarUsuarios(Club seneca, String carpeta) throws IOException, PersistenciaException{
         String ruta = carpeta + "/" + ARCHIVO;
-        try(PrintWriter escritor = new PrintWriter(new FileWriter(ruta))){
+        try(PrintWriter escritor = new PrintWriter(new FileWriter(ruta, StandardCharsets.UTF_8))){
+            escritor.println("# ADMIN;login;contrasena | SOCIO;login;contrasena;edad;fisicoApto;puntos;activo | ENTRENADOR/FISIOTERAPEUTA;login;contrasena;codigoDescuento;puntos");
             for (Usuario usuario : seneca.getUsuarios()){
                 if (usuario instanceof Socio){
                     Socio s = (Socio) usuario;
-                    String linea = "SOCIO" + SEPARADOR + s.getLogin() + SEPARADOR + s.getContraseña() + SEPARADOR + s.getEdad() + SEPARADOR + s.isFisicoApto() + SEPARADOR + s.getPuntosFidelidad();
+                    String linea = "SOCIO" + SEPARADOR + s.getLogin() + SEPARADOR + s.getContraseña() + SEPARADOR + s.getEdad() + SEPARADOR + s.isFisicoApto() + SEPARADOR + s.getPuntosFidelidad() + SEPARADOR + s.isActivo();
                     escritor.println(linea);
                 }
                 else if (usuario instanceof Entrenador){

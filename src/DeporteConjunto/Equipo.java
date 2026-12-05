@@ -17,6 +17,7 @@ public class Equipo {
     private final Categoria categoria;
     private final List<ComposicionEquipo> composicion;
     private final List<Partido> partidosJugados;
+    private boolean activo = true;
 
     public Equipo(String nombre, DeporteConjunto deporte, Categoria categoria, int cupoMaximo) throws ClubException {
         if (nombre == null || nombre.isBlank()) {
@@ -108,6 +109,9 @@ public class Equipo {
     }
 
     public ComposicionEquipo agregarJugador(Socio s, String posicion, int numeroCamiseta) throws ClubException {
+        if (!activo) {
+            throw new ClubException("El equipo " + nombre + " fue dado de baja y no recibe jugadores.");
+        }
         puedeAceptar(s, numeroCamiseta);
         ComposicionEquipo c = new ComposicionEquipo(s, this, posicion, numeroCamiseta);
         composicion.add(c);
@@ -130,6 +134,19 @@ public class Equipo {
             c.getJugador().retirarComposicion(c);
         }
         composicion.clear();
+    }
+
+    public void darDeBaja() {
+        disolver();
+        activo = false;
+    }
+
+    public boolean isActivo() {
+        return activo;
+    }
+
+    public void setActivo(boolean activo) {
+        this.activo = activo;
     }
 
     public void registrarPartidoJugado(Partido p) {

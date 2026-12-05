@@ -44,14 +44,18 @@ public class InscripcionIndividual {
         return Math.abs(NIVELES.indexOf(nivel) - NIVELES.indexOf(otra.nivel)) <= 1;
     }
 
-       public void actualizarNivelPorElo(int elo) {
+    public static String nivelParaElo(int elo) {
         if (elo < 1100) {
-            nivel = NIVELES.get(0);
-        } else if (elo < 1400) {
-            nivel = NIVELES.get(1);
-        } else {
-            nivel = NIVELES.get(2);
+            return NIVELES.get(0);
         }
+        if (elo < 1400) {
+            return NIVELES.get(1);
+        }
+        return NIVELES.get(2);
+    }
+
+    public void actualizarNivelPorElo(int elo) {
+        nivel = nivelParaElo(elo);
     }
 
     public Socio getSocio() {

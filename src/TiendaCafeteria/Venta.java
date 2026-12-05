@@ -4,6 +4,10 @@ import java.time.LocalDate;
 import Usuarios.Usuario;
 
 public class Venta {
+    public static final String TIENDA = "TIENDA";
+    public static final String CAFETERIA = "CAFETERIA";
+    public static final String MENSUALIDAD = "MENSUALIDAD";
+
     private LocalDate fecha;
     private String rubro;
     private double impuesto;
@@ -27,6 +31,10 @@ public class Venta {
 
     public double calcularTotal() {
         return (this.valor + this.impuesto + this.propina) - this.descuento;
+    }
+
+    public double calcularIngresoNeto() {
+        return calcularTotal() - this.impuesto - this.propina;
     }
 
     public int calcularPuntosFidelidad(double valorTotal) {

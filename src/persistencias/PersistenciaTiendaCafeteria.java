@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.io.FileWriter;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 import Usuarios.*;
 import Excepciones.*;
@@ -42,7 +43,7 @@ public class PersistenciaTiendaCafeteria {
 
     private void cargarBebidas(Cafeteria cafeteria, String carpeta) throws IOException, PersistenciaException{
         String ruta = carpeta +"/" + ARCHIVO_BEBIDAS;
-        try (BufferedReader reader = new BufferedReader(new FileReader(ruta))){
+        try (BufferedReader reader = new BufferedReader(new FileReader(ruta, StandardCharsets.UTF_8))){
             String linea;
             while ((linea = reader.readLine()) != null){
                 linea = linea.trim();
@@ -63,7 +64,7 @@ public class PersistenciaTiendaCafeteria {
     }
     private void cargarArticulos(TiendaDeportiva tienda, String carpeta) throws IOException, PersistenciaException{
         String ruta = carpeta +"/" + ARCHIVO_ARTICULOS;
-        try (BufferedReader reader = new BufferedReader(new FileReader(ruta))){
+        try (BufferedReader reader = new BufferedReader(new FileReader(ruta, StandardCharsets.UTF_8))){
             String linea;
             while ((linea = reader.readLine()) != null){
                 linea = linea.trim();
@@ -85,7 +86,7 @@ public class PersistenciaTiendaCafeteria {
     }
     private void cargarSnacks(Cafeteria cafeteria, String carpeta) throws IOException, PersistenciaException{
         String ruta = carpeta +"/" + ARCHIVO_SNACKS;
-        try (BufferedReader reader = new BufferedReader(new FileReader(ruta))){
+        try (BufferedReader reader = new BufferedReader(new FileReader(ruta, StandardCharsets.UTF_8))){
             String linea;
             while ((linea = reader.readLine()) != null){
                 linea = linea.trim();
@@ -113,7 +114,7 @@ public class PersistenciaTiendaCafeteria {
         }
     private void cargarVentas(Club seneca, String carpeta) throws IOException, PersistenciaException{
         String ruta = carpeta +"/" + ARCHIVO_VENTAS;
-        try (BufferedReader reader = new BufferedReader(new FileReader(ruta))){
+        try (BufferedReader reader = new BufferedReader(new FileReader(ruta, StandardCharsets.UTF_8))){
             String linea;
             while ((linea = reader.readLine()) != null){
                 linea = linea.trim();
@@ -129,7 +130,11 @@ public class PersistenciaTiendaCafeteria {
                 double descuento = Double.parseDouble(partes[6]);
                 int puntosRedimidos = Integer.parseInt(partes[7]);
                 Usuario comprador = seneca.buscarUsuario(loginComprador);
+                if (comprador == null) {
+                    throw new PersistenciaException(ARCHIVO_VENTAS + ": no existe el usuario " + loginComprador);
+                }
                 Venta nuevaVenta = new Venta(fecha.toLocalDate(), rubro, valor, descuento, impuesto, propina, comprador);
+                comprador.restaurarCompra(nuevaVenta);
                 seneca.agregarVenta(nuevaVenta);
 
                 }
@@ -149,7 +154,8 @@ public class PersistenciaTiendaCafeteria {
     
     private void guardarBebidas(Cafeteria cafe, String carpeta) throws IOException, PersistenciaException {
         String ruta = carpeta + "/" + ARCHIVO_BEBIDAS;
-        try(PrintWriter escritor = new PrintWriter(new FileWriter(ruta))){ 
+        try(PrintWriter escritor = new PrintWriter(new FileWriter(ruta, StandardCharsets.UTF_8))){
+            escritor.println("# nombre;caliente(true/false);precio");
             for (Bebida b : cafe.getBebidas()){
                 String linea = b.getNombre() + SEPARADOR + b.isCaliente()+ SEPARADOR + b.getPrecio();
                 escritor.println(linea);
@@ -162,7 +168,8 @@ public class PersistenciaTiendaCafeteria {
     }
     private void guardarArticulos(TiendaDeportiva tienda, String carpeta) throws IOException, PersistenciaException {
         String ruta = carpeta + "/" + ARCHIVO_ARTICULOS;
-        try(PrintWriter escritor = new PrintWriter(new FileWriter(ruta))){ 
+        try(PrintWriter escritor = new PrintWriter(new FileWriter(ruta, StandardCharsets.UTF_8))){
+            escritor.println("# nombre;categoria;precio;cantidadDisponible;ubicacion");
             for (Articulo a : tienda.getArticulosDisponibles()){
                 String linea = a.getNombre() + SEPARADOR + a.getCategoria() + SEPARADOR + a.getPrecio() + SEPARADOR + a.getCantidadDisponible() + SEPARADOR + a.getUbicacion();
                 escritor.println(linea);
@@ -175,16 +182,15 @@ public class PersistenciaTiendaCafeteria {
     private void guardarSnacks(Cafeteria cafe, String carpeta) throws IOException, PersistenciaException {
         String COMA = ",";
         String ruta = carpeta + "/" + ARCHIVO_SNACKS;
-        try(PrintWriter escritor = new PrintWriter(new FileWriter(ruta))){
+        try(PrintWriter escritor = new PrintWriter(new FileWriter(ruta, StandardCharsets.UTF_8))){
+            escritor.println("# nombre;precio;alergenos separados por ',' (o NINGUNO)");
             for (Snack s : cafe.getSnacks()){
                 String linea = s.getNombre() + SEPARADOR + s.getPrecio() + SEPARADOR;
                 if (s.getAlergenos().isEmpty()){
                     linea += "NINGUNO";
                 }
                 else{
-                    for (String alergeno : s.getAlergenos()){
-                        linea += alergeno + COMA;
-                    }
+                    linea += String.join(COMA, s.getAlergenos());
                 }
                 escritor.println(linea);
             }
@@ -194,7 +200,8 @@ public class PersistenciaTiendaCafeteria {
     }
     private void guardarVentas(Club seneca, String carpeta) throws IOException, PersistenciaException{
         String ruta = carpeta + "/" + ARCHIVO_VENTAS;
-        try(PrintWriter escritor = new PrintWriter(new FileWriter(ruta))){ 
+        try(PrintWriter escritor = new PrintWriter(new FileWriter(ruta, StandardCharsets.UTF_8))){
+            escritor.println("# loginComprador;rubro(TIENDA/CAFETERIA/MENSUALIDAD);fecha(AAAA-MM-DDTHH:mm);valor;impuesto;propina;descuento;puntosRedimidos;valorPuntosRedimidos");
             for (Venta v : seneca.getVentas()){
                 String linea = v.getComprador().getLogin() + SEPARADOR + v.getRubro() + SEPARADOR+ v.getFecha() +  "T00:00" + SEPARADOR +  v.getValor() + SEPARADOR + v.getImpuesto() + SEPARADOR + v.getPropina() + SEPARADOR + v.getDescuento() + SEPARADOR + "0" + SEPARADOR+ "0";
                 escritor.println(linea);

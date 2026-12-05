@@ -82,7 +82,7 @@ public abstract class VentanaPrincipal extends JFrame {
         } else if (usuario instanceof Socio) {
             ventana = new VentanaSocio(ctx);
         } else {
-            throw new IllegalArgumentException("No existe una ventana para el rol " + usuario.getRol());
+            throw new IllegalArgumentException("No existe una ventana para el rol especificado");
         }
         ventana.inicializar();
         return ventana;

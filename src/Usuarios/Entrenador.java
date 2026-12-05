@@ -5,6 +5,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import DeporteConjunto.DeporteConjunto;
 import DeporteIndividual.Instalacion;
@@ -24,8 +25,39 @@ public class Entrenador extends Empleado {
 		this.sesiones = new ArrayList<>();
 		
 	}
+	@Override
+	public String getRol() {
+		return "Entrenador";
+	}
+
+	public void convocarJugador(SesionesEntrenamiento sesion, Socio jugador) throws ClubException {
+		verificarSesionPropia(sesion);
+		sesion.convocar(jugador);
+	}
+
+	public EstadisticaPartido registrarEstadistica(Partido p, Socio jugador, Map<String, Integer> valores)
+			throws ClubException {
+		if (p == null || jugador == null) {
+			throw new ClubException("Necesitamos el partido y el jugador para registrar estadísticas.");
+		}
+		if (!p.getParticipantes().contains(jugador)) {
+			throw new ClubException(jugador.getLogin() + " no participó en ese partido.");
+		}
+		EstadisticaPartido estadistica = p.obtenerOCrearEstadistica(jugador);
+		for (Map.Entry<String, Integer> valor : valores.entrySet()) {
+			estadistica.registrarValor(valor.getKey(), valor.getValue());
+		}
+		return estadistica;
+	}
+
 	public SesionesEntrenamiento programarSesion(LocalDate fecha, LocalTime hora, int duracion, Instalacion insta)
             throws ClubException {
+        if (fecha == null || hora == null || insta == null) {
+            throw new ClubException("Para programar la sesión indica fecha, hora e instalación.");
+        }
+        if (duracion <= 0) {
+            throw new ClubException("La duración de la sesión debe ser mayor que cero.");
+        }
         SesionesEntrenamiento sesion = new SesionesEntrenamiento(fecha, hora, duracion, this, insta);
         if (!sesion.disponibleIns(sesion.getInicio(), sesion.getFin())) {
             throw new ClubException("La instalación " + insta.getNombre()
@@ -69,14 +101,7 @@ public class Entrenador extends Empleado {
         if (tipo == null) {
             throw new ClubException("Indica si la tarjeta es AMARILLA o ROJA.");
         }
-        EstadisticaPartido e = p.getEstadistica(jugador);
-        EstadisticaFutbol futbol;
-        if (e == null) {
-            futbol = new EstadisticaFutbol(jugador, 0, 0,0, false, p); //se asume que las estadisticas estan vacias por ser socio nuevo
-            p.registrarEstadistica(futbol);
-        } else {
-            futbol = (EstadisticaFutbol) e;
-        }
+        EstadisticaFutbol futbol = (EstadisticaFutbol) p.obtenerOCrearEstadistica(jugador);
         String t = tipo.trim().toUpperCase();
         if (t.equals("AMARILLA")) {
             futbol.registrarAmarilla();

@@ -37,6 +37,9 @@ public class Asistencia {
             throw new ClubException("El estado '" + estado + "' no es válido. Usa asistio o fallo.");
         }
         this.estado = est;
+        if (est.equals(fallo)) {
+            limpiarEvaluacion();
+        }
 	}
 
 	public int getNota() {
@@ -66,6 +69,11 @@ public class Asistencia {
 
     public boolean tieneEvaluacion() {
         return nota != sin_nota;
+    }
+
+    public void limpiarEvaluacion() {
+        this.nota = sin_nota;
+        this.comentario = "";
     }
 	
 	public void asignarEvaluacion(int nota, String comentario) throws ClubException {

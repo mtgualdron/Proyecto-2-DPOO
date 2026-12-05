@@ -1,0 +1,8 @@
+# loginFisioterapeuta;loginSocio;fecha;APTO/NO_APTO;descripcion
+fisio;a3;2026-10-12;NO_APTO;Esguince leve de tobillo derecho
+fisio;a3;2026-10-26;APTO;Recuperación completa del esguince
+fisio;c2;2026-11-03;APTO;Valoración de rutina sin hallazgos
+fisio;b5;2026-11-16;NO_APTO;Distensión muscular en isquiotibiales
+fisio;k2;2026-11-18;APTO;Control de rodilla con evolución favorable
+fisio;juan;2026-11-25;APTO;Valoración general para torneo de pádel
+fisio;m4;2026-12-01;APTO;Valoración de ingreso al equipo

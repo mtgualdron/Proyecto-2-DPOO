@@ -111,5 +111,10 @@ public class Instalacion {
     public List<Reserva> getReservas() {
         return Collections.unmodifiableList(reservas);
     }
+
+    @Override
+    public String toString() {
+        return nombre;
+    }
 }
 

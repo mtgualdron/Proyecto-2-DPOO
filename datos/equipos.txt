@@ -1,5 +1,7 @@
-# nombre;deporte;categoria;cupoMaximo
-Águilas;Fútbol;Mayores;12
-Búhos;Fútbol;Mayores;12
-Juveniles;Fútbol;Sub-17;12
-Leones;Fútbol;Mayores;12
+# nombre;deporte;categoria;cupoMaximo;activo
+Águilas;Fútbol;Mayores;12;true
+Búhos;Fútbol;Mayores;12;true
+Juveniles;Fútbol;Sub-17;12;true
+Leones;Fútbol;Mayores;12;true
+Halcones;Baloncesto;Mayores;10;true
+Pumas;Baloncesto;Mayores;10;true

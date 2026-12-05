@@ -4,9 +4,8 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.io.PrintWriter;
-
-import javax.swing.Spring;
 
 import DeporteConjunto.Categoria;
 import DeporteConjunto.ComposicionEquipo;
@@ -37,7 +36,7 @@ public class PersistenciaDeportes {
 
     private void cargarDeportesConjunto(Club seneca, String carpeta) throws IOException, PersistenciaException {
         String ruta = carpeta + "/" + ARCHIVO_DEPORTES;
-        try (BufferedReader reader = new BufferedReader(new FileReader(ruta))) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(ruta, StandardCharsets.UTF_8))) {
             String linea;
             while ((linea = reader.readLine()) != null) {
                 linea = linea.trim();
@@ -61,7 +60,7 @@ public class PersistenciaDeportes {
 
     private void cargarCategorias(Club seneca, String carpeta) throws IOException, PersistenciaException {
         String ruta = carpeta + "/" + ARCHIVO_CATEGORIAS;
-        try (BufferedReader reader = new BufferedReader(new FileReader(ruta))) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(ruta, StandardCharsets.UTF_8))) {
             String linea;
             while ((linea = reader.readLine()) != null) {
                 linea = linea.trim();
@@ -83,7 +82,7 @@ public class PersistenciaDeportes {
 
     private void cargarEquipos(Club seneca, String carpeta) throws IOException, PersistenciaException {
         String ruta = carpeta + "/" + ARCHIVO_EQUIPOS;
-        try (BufferedReader reader = new BufferedReader(new FileReader(ruta))) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(ruta, StandardCharsets.UTF_8))) {
             String linea;
             while ((linea = reader.readLine()) != null) {
                 linea = linea.trim();
@@ -106,6 +105,7 @@ public class PersistenciaDeportes {
                 }
                 else{
                     Equipo equipo = new Equipo(nombre, deporte, cat, cupoMaximo);
+                    equipo.setActivo(Boolean.parseBoolean(ArchivoTexto.columna(partes, 4, "true")));
                     seneca.agregarEquipo(equipo);
                 }
             }
@@ -116,7 +116,7 @@ public class PersistenciaDeportes {
 
     private void cargarComposiciones(Club seneca, String carpeta) throws IOException, PersistenciaException {
         String ruta = carpeta + "/" + ARCHIVO_COMPOSICIONES;
-        try (BufferedReader reader = new BufferedReader(new FileReader(ruta))) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(ruta, StandardCharsets.UTF_8))) {
             String linea;
             while ((linea = reader.readLine()) != null) {
                 linea = linea.trim();
@@ -159,7 +159,7 @@ public class PersistenciaDeportes {
 
     private void guardarDeportesConjunto(Club seneca, String carpeta) throws IOException, PersistenciaException {
         String ruta = carpeta + "/" + ARCHIVO_DEPORTES;
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta))) {
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta, StandardCharsets.UTF_8))) {
             escritor.println("# nombre;minimoJugadores;permiteEmpate");
             for (DeporteConjunto d : seneca.getDeportes()) {
                 String linea = d.getNombre() + SEPARADOR + d.getNumeroMinimoJugadores() + SEPARADOR + d.permiteEmpate();
@@ -172,7 +172,7 @@ public class PersistenciaDeportes {
 
     private void guardarCategorias(Club seneca, String carpeta) throws IOException, PersistenciaException {
         String ruta = carpeta + "/" + ARCHIVO_CATEGORIAS;
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta))) {
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta, StandardCharsets.UTF_8))) {
             escritor.println("# nombre;edadMinima;edadMaxima");
             for (Categoria c : seneca.getCategorias()) {
                 String linea = c.getNombre() + SEPARADOR + c.getEdadMinima() + SEPARADOR + c.getEdadMaxima();
@@ -185,10 +185,10 @@ public class PersistenciaDeportes {
 
     private void guardarEquipos(Club seneca, String carpeta) throws IOException, PersistenciaException {
         String ruta = carpeta + "/" + ARCHIVO_EQUIPOS;
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta))) {
-            escritor.println("# nombre;deporte;categoria;cupoMaximo");
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta, StandardCharsets.UTF_8))) {
+            escritor.println("# nombre;deporte;categoria;cupoMaximo;activo");
             for (Equipo e : seneca.getEquipos()) {
-                String linea = e.getNombre() + SEPARADOR + e.getDeporte().getNombre() + SEPARADOR + e.getCategoria().getNombre() + SEPARADOR + e.getCupoMaximo();
+                String linea = e.getNombre() + SEPARADOR + e.getDeporte().getNombre() + SEPARADOR + e.getCategoria().getNombre() + SEPARADOR + e.getCupoMaximo() + SEPARADOR + e.isActivo();
                 escritor.println(linea);
             }
         } catch (IOException e) {
@@ -198,7 +198,7 @@ public class PersistenciaDeportes {
 
     private void guardarComposiciones(Club seneca, String carpeta) throws IOException, PersistenciaException {
         String ruta = carpeta + "/" + ARCHIVO_COMPOSICIONES;
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta))) {
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta, StandardCharsets.UTF_8))) {
             escritor.println("# equipo;loginSocio;posicion;numeroCamiseta");
             for (Equipo e : seneca.getEquipos()) {
                 for (ComposicionEquipo c : e.getComposicion()) {

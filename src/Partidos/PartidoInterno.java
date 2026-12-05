@@ -2,23 +2,44 @@ package Partidos;
 
 import java.util.Date;
 import java.util.List;
-import java.util.ArrayList;
 
-import DeporteConjunto.Equipo;
 import DeporteConjunto.DeporteConjunto;
+import DeporteConjunto.Equipo;
 
 public class PartidoInterno extends Partido {
 
-    // Constructor 
-    public PartidoInterno(Date fecha, DeporteConjunto deporte, List<Equipo> equiposParticipantes) { 
-    	super(fecha, deporte);
+    public static final String TIPO = "INTERNO";
+
+    public PartidoInterno(Date fecha, DeporteConjunto deporte, List<Equipo> equiposParticipantes) {
+        super(fecha, deporte);
         this.equiposParticipantes = equiposParticipantes;
-    } 
-    
-    //metodos 
- 
-    public List<Equipo> getEquiposParticipantes() {
-    	return this.equiposParticipantes;
     }
 
+    public Equipo getLocal() {
+        return equiposParticipantes.get(0);
+    }
+
+    public Equipo getVisitante() {
+        return equiposParticipantes.get(1);
+    }
+
+    @Override
+    public String getTipo() {
+        return TIPO;
+    }
+
+    @Override
+    public boolean juegaDeLocal(Equipo equipo) {
+        return !equiposParticipantes.isEmpty() && equiposParticipantes.get(0) == equipo;
+    }
+
+    @Override
+    public String getNombreLocal() {
+        return getLocal().getNombre();
+    }
+
+    @Override
+    public String getNombreVisitante() {
+        return getVisitante().getNombre();
+    }
 }

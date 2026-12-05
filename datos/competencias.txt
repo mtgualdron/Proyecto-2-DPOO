@@ -1,0 +1,4 @@
+# nombre;entidad;temporada;formato(LIGA/ELIMINACION)
+Liga Universitaria de Fútbol;Asociación Deportiva Universitaria;2026;LIGA
+Copa Interclubes;Federación Distrital de Clubes;2026;ELIMINACION
+Torneo Universitario de Baloncesto;Asociación Deportiva Universitaria;2026;LIGA

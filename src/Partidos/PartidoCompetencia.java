@@ -1,38 +1,80 @@
 package Partidos;
 
+import java.util.ArrayList;
 import java.util.Date;
-import DeporteConjunto.DeporteConjunto;
+
 import Competencias.Competencia;
 import Competencias.EquipoExterno;
-
-import java.util.Date;
+import DeporteConjunto.Equipo;
+import Excepciones.ClubException;
 
 public class PartidoCompetencia extends Partido {
-	
-	// atributos 
-    private String institucionRival;
+
+    public static final String TIPO = "COMPETENCIA";
+
+    private final Equipo equipoClub;
+    private final EquipoExterno equipoExterno;
+    private final Competencia competencia;
     private String escenario;
-    private String local; 
-    private Competencia competencia;
-    private EquipoExterno equipoExterno; 
-    
-    // constructor 
-    public PartidoCompetencia(Date fecha, String institucionRival, String escenario, String local, Competencia competencia, EquipoExterno equipoExterno, DeporteConjunto deporte) {
-        super(fecha, deporte);
-        this.institucionRival = institucionRival;
-        this.escenario = escenario;
-        this.local = local;
-        this.competencia = competencia;
+    private final boolean clubEsLocal;
+
+    public PartidoCompetencia(Date fecha, Equipo equipoClub, EquipoExterno equipoExterno, Competencia competencia,
+            String escenario, boolean clubEsLocal) {
+        super(fecha, equipoClub == null ? null : equipoClub.getDeporte());
+        if (equipoClub == null || equipoExterno == null || competencia == null) {
+            throw new ClubException("Para el partido de competencia se necesita el equipo del club, el rival y la competencia.");
+        }
+        this.equipoClub = equipoClub;
         this.equipoExterno = equipoExterno;
-    }
-    
-    // metodos 
-    public String getInstitucionRival() {
-        return institucionRival;
+        this.competencia = competencia;
+        this.escenario = escenario == null ? "" : escenario.trim();
+        this.clubEsLocal = clubEsLocal;
+        this.equiposParticipantes = new ArrayList<>();
+        this.equiposParticipantes.add(equipoClub);
     }
 
-    public void setInstitucionRival(String institucionRival) {
-        this.institucionRival = institucionRival;
+    @Override
+    public String getTipo() {
+        return TIPO;
+    }
+
+    @Override
+    public boolean juegaDeLocal(Equipo equipo) {
+        return equipo == equipoClub ? clubEsLocal : !clubEsLocal;
+    }
+
+    @Override
+    public String getNombreLocal() {
+        return clubEsLocal ? equipoClub.getNombre() : equipoExterno.getNombre();
+    }
+
+    @Override
+    public String getNombreVisitante() {
+        return clubEsLocal ? equipoExterno.getNombre() : equipoClub.getNombre();
+    }
+
+    public void registrarMarcadorClub(int golesClub, int golesRival) {
+        if (clubEsLocal) {
+            registrarMarcador(golesClub, golesRival);
+        } else {
+            registrarMarcador(golesRival, golesClub);
+        }
+    }
+
+    public Equipo getEquipoClub() {
+        return equipoClub;
+    }
+
+    public EquipoExterno getEquipoExterno() {
+        return equipoExterno;
+    }
+
+    public String getInstitucionRival() {
+        return equipoExterno.getClub();
+    }
+
+    public Competencia getCompetencia() {
+        return competencia;
     }
 
     public String getEscenario() {
@@ -43,27 +85,7 @@ public class PartidoCompetencia extends Partido {
         this.escenario = escenario;
     }
 
-    public String getLocal() {
-        return local;
-    }
-
-    public void setLocal(String local) {
-        this.local = local;
-    }
-
-    public Competencia getCompetencia() {
-        return competencia;
-    }
-
-    public void setCompetencia(Competencia competencia) {
-        this.competencia = competencia;
-    }
-
-    public EquipoExterno getEquipoExterno() {
-        return equipoExterno;
-    }
-
-    public void setEquipoExterno(EquipoExterno equipoExterno) {
-        this.equipoExterno = equipoExterno;
+    public boolean isClubEsLocal() {
+        return clubEsLocal;
     }
 }

@@ -195,3 +195,87 @@
 28;j5;ASISTIO;6;Debe trabajar el pase
 28;j6;ASISTIO;6;Le faltó concentración
 28;j7;ASISTIO;5;Debe mejorar la resistencia
+29;k1;ASISTIO;8;Mejoró la técnica
+29;k2;ASISTIO;9;Gran intensidad
+29;k3;ASISTIO;8;Buena lectura de juego
+29;k4;ASISTIO;6;Debe comunicarse más
+29;k5;ASISTIO;10;Gran intensidad
+29;k6;FALLO;-1;
+30;m1;ASISTIO;6;Debe comunicarse más
+30;m2;ASISTIO;8;Buena lectura de juego
+30;m3;ASISTIO;7;Le faltó ritmo
+30;m4;ASISTIO;8;Mejoró la técnica
+30;m5;FALLO;-1;
+30;m6;ASISTIO;6;Le faltó ritmo
+31;k1;ASISTIO;10;Gran intensidad
+31;k2;ASISTIO;6;Cuidar la técnica de tiro
+31;k3;ASISTIO;7;Trabajar la defensa
+31;k4;ASISTIO;6;Debe mejorar la concentración
+31;k5;ASISTIO;8;Gran intensidad
+31;k6;FALLO;-1;
+32;m1;ASISTIO;5;Cuidar la técnica de tiro
+32;m2;ASISTIO;8;Buena lectura de juego
+32;m3;ASISTIO;10;Buena lectura de juego
+32;m4;FALLO;-1;
+32;m5;FALLO;-1;
+32;m6;ASISTIO;8;Mejoró la técnica
+33;k1;FALLO;-1;
+33;k2;ASISTIO;8;Gran intensidad
+33;k3;ASISTIO;6;Debe mejorar la concentración
+33;k4;ASISTIO;9;Mejoró la técnica
+33;k5;ASISTIO;5;Le faltó ritmo
+33;k6;ASISTIO;10;Mejoró la técnica
+34;m1;ASISTIO;6;Le faltó ritmo
+34;m2;ASISTIO;8;Mejoró la técnica
+34;m3;ASISTIO;5;Cuidar la técnica de tiro
+34;m4;ASISTIO;5;Trabajar la defensa
+34;m5;ASISTIO;5;Cuidar la técnica de tiro
+34;m6;FALLO;-1;
+35;k1;ASISTIO;8;Excelente actitud
+35;k2;ASISTIO;5;Trabajar la defensa
+35;k3;ASISTIO;7;Debe comunicarse más
+35;k4;ASISTIO;9;Excelente actitud
+35;k5;ASISTIO;8;Gran intensidad
+35;k6;ASISTIO;9;Gran intensidad
+36;m1;ASISTIO;9;Muy buen trabajo en equipo
+36;m2;ASISTIO;7;Trabajar la defensa
+36;m3;ASISTIO;6;Debe comunicarse más
+36;m4;ASISTIO;5;Trabajar la defensa
+36;m5;ASISTIO;9;Muy buen trabajo en equipo
+36;m6;FALLO;-1;
+37;k1;ASISTIO;10;Muy buen trabajo en equipo
+37;k2;FALLO;-1;
+37;k3;ASISTIO;5;Le faltó ritmo
+37;k4;ASISTIO;7;Le faltó ritmo
+37;k5;ASISTIO;9;Buena lectura de juego
+37;k6;FALLO;-1;
+38;m1;ASISTIO;9;Mejoró la técnica
+38;m2;ASISTIO;8;Gran intensidad
+38;m3;ASISTIO;7;Trabajar la defensa
+38;m4;ASISTIO;6;Trabajar la defensa
+38;m5;FALLO;-1;
+38;m6;ASISTIO;6;Le faltó ritmo
+39;k1;ASISTIO;9;Buena lectura de juego
+39;k2;ASISTIO;5;Le faltó ritmo
+39;k3;ASISTIO;7;Le faltó ritmo
+39;k4;FALLO;-1;
+39;k5;FALLO;-1;
+39;k6;ASISTIO;6;Trabajar la defensa
+40;m1;ASISTIO;6;Cuidar la técnica de tiro
+40;m2;FALLO;-1;
+40;m3;ASISTIO;6;Trabajar la defensa
+40;m4;ASISTIO;9;Mejoró la técnica
+40;m5;ASISTIO;6;Debe comunicarse más
+40;m6;FALLO;-1;
+41;k1;ASISTIO;9;Muy buen trabajo en equipo
+41;k2;ASISTIO;10;Mejoró la técnica
+41;k3;FALLO;-1;
+41;k4;ASISTIO;6;Debe comunicarse más
+41;k5;ASISTIO;9;Gran intensidad
+41;k6;ASISTIO;10;Excelente actitud
+42;m1;ASISTIO;8;Muy buen trabajo en equipo
+42;m2;ASISTIO;6;Debe mejorar la concentración
+42;m3;ASISTIO;6;Le faltó ritmo
+42;m4;FALLO;-1;
+42;m5;ASISTIO;8;Gran intensidad
+42;m6;FALLO;-1;

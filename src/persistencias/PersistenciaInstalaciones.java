@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.io.PrintWriter;
 
 import DeporteIndividual.DisciplinaIndividual;
@@ -29,7 +30,7 @@ public class PersistenciaInstalaciones {
     }
     private void cargarDisciplinas(Club seneca, String carpeta) throws IOException, PersistenciaException {
         String ruta = carpeta + "/" + ARCHIVO_DISCIPLINAS;
-        try (BufferedReader reader = new BufferedReader(new FileReader(ruta))) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(ruta, StandardCharsets.UTF_8))) {
             String linea;
             while ((linea = reader.readLine()) != null) {
                 linea = linea.trim();
@@ -46,7 +47,7 @@ public class PersistenciaInstalaciones {
 
     private void cargarListaInstalaciones(Club seneca, String carpeta) throws IOException, PersistenciaException {
         String ruta = carpeta + "/" + ARCHIVO_INSTALACIONES;
-        try (BufferedReader reader = new BufferedReader(new FileReader(ruta))) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(ruta, StandardCharsets.UTF_8))) {
             String linea;
             while ((linea = reader.readLine()) != null) {
                 linea = linea.trim();
@@ -84,7 +85,7 @@ public class PersistenciaInstalaciones {
 
     private void guardarDisciplinas(Club seneca, String carpeta) throws IOException, PersistenciaException {
         String ruta = carpeta + "/" + ARCHIVO_DISCIPLINAS;
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta))) {
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta, StandardCharsets.UTF_8))) {
             escritor.println("# nombre;maxInstalacionesSimultaneas");
             for (DisciplinaIndividual d : seneca.getDisciplinas()) {
                 escritor.println(d.getNombre() + SEPARADOR + d.getMaxInstalacionesSimultaneas());
@@ -96,7 +97,7 @@ public class PersistenciaInstalaciones {
 
     private void guardarListaInstalaciones(Club seneca, String carpeta) throws IOException, PersistenciaException {
         String ruta = carpeta + "/" + ARCHIVO_INSTALACIONES;
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta))) {
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta, StandardCharsets.UTF_8))) {
             escritor.println("# nombre;tipo;capacidad;techada;disciplina(o -)");
             for (Instalacion i : seneca.getInstalaciones()) {
                 escritor.println(i.getNombre() + SEPARADOR + i.getTipo() + SEPARADOR + i.getCapacidad()

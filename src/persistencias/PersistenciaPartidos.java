@@ -1,10 +1,5 @@
 package persistencias;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.PrintWriter;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -13,12 +8,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import Competencias.Competencia;
+import Competencias.EquipoExterno;
 import DeporteConjunto.Equipo;
 import Excepciones.ClubException;
 import Excepciones.PersistenciaException;
+import Partidos.EstadisticaBaloncesto;
 import Partidos.EstadisticaFutbol;
 import Partidos.EstadisticaPartido;
+import Partidos.EstadisticaVoleibol;
 import Partidos.Partido;
+import Partidos.PartidoCompetencia;
 import Partidos.PartidoInterno;
 import Usuarios.Socio;
 import club.Club;
@@ -28,119 +28,119 @@ public class PersistenciaPartidos {
     private static final String ARCHIVO_PARTIDOS = "partidos.txt";
     private static final String ARCHIVO_JUGADORES = "partido_jugadores.txt";
     private static final String ARCHIVO_ESTADISTICAS = "estadisticas.txt";
-    private static final String SEPARADOR = ";";
-    private static final String TIPO_INTERNO = "INTERNO";
     private static final String TIPO_FUTBOL = "FUTBOL";
+    private static final String TIPO_BALONCESTO = "BALONCESTO";
+    private static final String TIPO_VOLEIBOL = "VOLEIBOL";
+    private static final String LOCAL = "LOCAL";
 
-    public PersistenciaPartidos() {
-    }
-
-    public void cargarPartidos(Club seneca, String carpeta) throws IOException, PersistenciaException {
-        Map<String, PartidoInterno> partidosPorId = cargarListaPartidos(seneca, carpeta);
+    public void cargarPartidos(Club seneca, String carpeta) throws PersistenciaException {
+        Map<String, Partido> partidosPorId = cargarListaPartidos(seneca, carpeta);
         cargarJugadores(seneca, carpeta, partidosPorId);
         cargarEstadisticas(seneca, carpeta, partidosPorId);
     }
-    private Map<String, PartidoInterno> cargarListaPartidos(Club seneca, String carpeta)
-            throws IOException, PersistenciaException {
-        Map<String, PartidoInterno> partidosPorId = new HashMap<>();
-        String ruta = carpeta + "/" + ARCHIVO_PARTIDOS;
-        try (BufferedReader reader = new BufferedReader(new FileReader(ruta))) {
-            String linea;
-            while ((linea = reader.readLine()) != null) {
-                linea = linea.trim();
-                if (linea.isEmpty() || linea.startsWith("#")) {
-                    continue;
-                }
-                String[] partes = linea.split(SEPARADOR, -1);
-                String id = partes[0];
-                if (!TIPO_INTERNO.equalsIgnoreCase(partes[1])) {
-                    throw new PersistenciaException(ARCHIVO_PARTIDOS + ": tipo de partido no soportado: " + partes[1]);
-                }
-                Date fecha = fechaDesdeTexto(partes[2]);
-                Equipo local = seneca.buscarEquipo(partes[3]);
-                Equipo visitante = seneca.buscarEquipo(partes[4]);
-                if (local == null) {
-                    throw new PersistenciaException(ARCHIVO_PARTIDOS + ": no existe el equipo " + partes[3]);
-                }
-                if (visitante == null) {
-                    throw new PersistenciaException(ARCHIVO_PARTIDOS + ": no existe el equipo " + partes[4]);
-                }
 
-                List<Equipo> equipos = new ArrayList<>();
-                equipos.add(local);
-                equipos.add(visitante);
-                PartidoInterno partido = new PartidoInterno(fecha, local.getDeporte(), equipos);
-                partido.registrarMarcador(Integer.parseInt(partes[5]), Integer.parseInt(partes[6]));
-
-                local.registrarPartidoJugado(partido);
-                visitante.registrarPartidoJugado(partido);
+    private Map<String, Partido> cargarListaPartidos(Club seneca, String carpeta) throws PersistenciaException {
+        Map<String, Partido> partidosPorId = new HashMap<>();
+        for (String[] p : ArchivoTexto.leer(carpeta, ARCHIVO_PARTIDOS)) {
+            String id = p[0];
+            try {
+                Partido partido;
+                if (PartidoInterno.TIPO.equalsIgnoreCase(p[1])) {
+                    partido = cargarInterno(seneca, p);
+                } else if (PartidoCompetencia.TIPO.equalsIgnoreCase(p[1])) {
+                    partido = cargarCompetencia(seneca, p);
+                } else {
+                    throw new PersistenciaException(ARCHIVO_PARTIDOS + ": tipo de partido no soportado: " + p[1]);
+                }
                 seneca.agregarPartido(partido);
                 partidosPorId.put(id, partido);
+            } catch (ClubException | IllegalArgumentException e) {
+                throw new PersistenciaException(ARCHIVO_PARTIDOS + ", partido " + id + ": " + e.getMessage());
             }
-        } catch (IOException e) {
-            throw new PersistenciaException("No se pudo cargar " + ruta + ". Error: " + e.getMessage());
         }
         return partidosPorId;
     }
 
-    private void cargarJugadores(Club seneca, String carpeta, Map<String, PartidoInterno> partidosPorId)
-            throws IOException, PersistenciaException {
-        String ruta = carpeta + "/" + ARCHIVO_JUGADORES;
-        try (BufferedReader reader = new BufferedReader(new FileReader(ruta))) {
-            String linea;
-            while ((linea = reader.readLine()) != null) {
-                linea = linea.trim();
-                if (linea.isEmpty() || linea.startsWith("#")) {
-                    continue;
-                }
-                String[] partes = linea.split(SEPARADOR, -1);
-                PartidoInterno partido = buscarPartido(partidosPorId, partes[0], ARCHIVO_JUGADORES);
-                Socio socio = buscarSocio(seneca, partes[1], ARCHIVO_JUGADORES);
-                partido.agregarParticipante(socio);
-                socio.registrarPartido(partido);
-            }
-        } catch (IOException e) {
-            throw new PersistenciaException("No se pudo cargar " + ruta + ". Error: " + e.getMessage());
-        }
+    private PartidoInterno cargarInterno(Club seneca, String[] p) throws PersistenciaException {
+        Equipo local = buscarEquipo(seneca, p[3]);
+        Equipo visitante = buscarEquipo(seneca, p[4]);
+        List<Equipo> equipos = new ArrayList<>();
+        equipos.add(local);
+        equipos.add(visitante);
+        PartidoInterno partido = new PartidoInterno(fechaDesdeTexto(p[2]), local.getDeporte(), equipos);
+        partido.registrarMarcador(Integer.parseInt(p[5]), Integer.parseInt(p[6]));
+        local.registrarPartidoJugado(partido);
+        visitante.registrarPartidoJugado(partido);
+        return partido;
     }
 
-    private void cargarEstadisticas(Club seneca, String carpeta, Map<String, PartidoInterno> partidosPorId)
-            throws IOException, PersistenciaException {
-        String ruta = carpeta + "/" + ARCHIVO_ESTADISTICAS;
-        try (BufferedReader reader = new BufferedReader(new FileReader(ruta))) {
-            String linea;
-            int numeroLinea = 0;
-            while ((linea = reader.readLine()) != null) {
-                numeroLinea++;
-                linea = linea.trim();
-                if (linea.isEmpty() || linea.startsWith("#")) {
-                    continue;
-                }
-                String[] partes = linea.split(SEPARADOR, -1);
-                PartidoInterno partido = buscarPartido(partidosPorId, partes[0], ARCHIVO_ESTADISTICAS);
-                Socio socio = buscarSocio(seneca, partes[1], ARCHIVO_ESTADISTICAS);
-                if (!TIPO_FUTBOL.equalsIgnoreCase(partes[2])) {
-                    throw new PersistenciaException(ARCHIVO_ESTADISTICAS + ", linea " + numeroLinea
-                            + ": tipo de estadistica no soportado: " + partes[2]);
-                }
-                int goles = Integer.parseInt(partes[3]);
-                int asistencias = Integer.parseInt(partes[4]);
-                int amarillas = Integer.parseInt(partes[5]);
-                boolean roja = Boolean.parseBoolean(partes[6]);
-                try {
-                    partido.registrarEstadistica(new EstadisticaFutbol(socio, goles, asistencias, amarillas, roja, partido));
-                } catch (ClubException | IllegalArgumentException e) {
-                    throw new PersistenciaException(ARCHIVO_ESTADISTICAS + ", linea " + numeroLinea + ": " + e.getMessage());
-                }
-            }
-        } catch (IOException e) {
-            throw new PersistenciaException("No se pudo cargar " + ruta + ". Error: " + e.getMessage());
+    private PartidoCompetencia cargarCompetencia(Club seneca, String[] p) throws PersistenciaException {
+        Equipo equipo = buscarEquipo(seneca, p[3]);
+        Competencia competencia = seneca.buscarCompetencia(p[4]);
+        if (competencia == null) {
+            throw new PersistenciaException("no existe la competencia " + p[4]);
         }
+        EquipoExterno rival = competencia.buscarEquipoExterno(p[5]);
+        if (rival == null) {
+            throw new PersistenciaException("no existe el equipo externo " + p[5] + " en " + p[4]);
+        }
+        boolean clubEsLocal = LOCAL.equalsIgnoreCase(p[8]);
+        PartidoCompetencia partido = new PartidoCompetencia(fechaDesdeTexto(p[2]), equipo, rival, competencia,
+                ArchivoTexto.columna(p, 9, ""), clubEsLocal);
+        partido.registrarMarcadorClub(Integer.parseInt(p[6]), Integer.parseInt(p[7]));
+        equipo.registrarPartidoJugado(partido);
+        competencia.registrarPartido(partido);
+        return partido;
     }
 
-    private PartidoInterno buscarPartido(Map<String, PartidoInterno> partidosPorId, String id, String archivo)
+    private void cargarJugadores(Club seneca, String carpeta, Map<String, Partido> partidosPorId)
             throws PersistenciaException {
-        PartidoInterno partido = partidosPorId.get(id);
+        for (String[] p : ArchivoTexto.leer(carpeta, ARCHIVO_JUGADORES)) {
+            Partido partido = buscarPartido(partidosPorId, p[0], ARCHIVO_JUGADORES);
+            Socio socio = buscarSocio(seneca, p[1], ARCHIVO_JUGADORES);
+            partido.agregarParticipante(socio);
+            socio.registrarPartido(partido);
+        }
+    }
+
+    private void cargarEstadisticas(Club seneca, String carpeta, Map<String, Partido> partidosPorId)
+            throws PersistenciaException {
+        int numero = 0;
+        for (String[] p : ArchivoTexto.leer(carpeta, ARCHIVO_ESTADISTICAS)) {
+            numero++;
+            Partido partido = buscarPartido(partidosPorId, p[0], ARCHIVO_ESTADISTICAS);
+            Socio socio = buscarSocio(seneca, p[1], ARCHIVO_ESTADISTICAS);
+            try {
+                EstadisticaPartido estadistica;
+                if (TIPO_FUTBOL.equalsIgnoreCase(p[2])) {
+                    estadistica = new EstadisticaFutbol(socio, Integer.parseInt(p[3]), Integer.parseInt(p[4]),
+                            Integer.parseInt(p[5]), Boolean.parseBoolean(p[6]), partido);
+                } else if (TIPO_BALONCESTO.equalsIgnoreCase(p[2])) {
+                    estadistica = new EstadisticaBaloncesto(socio, partido, Integer.parseInt(p[3]), Integer.parseInt(p[4]));
+                } else if (TIPO_VOLEIBOL.equalsIgnoreCase(p[2])) {
+                    estadistica = new EstadisticaVoleibol(socio, Integer.parseInt(p[3]), Integer.parseInt(p[4]), partido);
+                } else {
+                    throw new PersistenciaException(ARCHIVO_ESTADISTICAS + ", registro " + numero
+                            + ": tipo de estadística no soportado: " + p[2]);
+                }
+                partido.registrarEstadistica(estadistica);
+            } catch (ClubException | IllegalArgumentException e) {
+                throw new PersistenciaException(ARCHIVO_ESTADISTICAS + ", registro " + numero + ": " + e.getMessage());
+            }
+        }
+    }
+
+    private Equipo buscarEquipo(Club seneca, String nombre) throws PersistenciaException {
+        Equipo equipo = seneca.buscarEquipo(nombre);
+        if (equipo == null) {
+            throw new PersistenciaException("no existe el equipo " + nombre);
+        }
+        return equipo;
+    }
+
+    private Partido buscarPartido(Map<String, Partido> partidosPorId, String id, String archivo)
+            throws PersistenciaException {
+        Partido partido = partidosPorId.get(id);
         if (partido == null) {
             throw new PersistenciaException(archivo + ": no existe el partido con id " + id);
         }
@@ -155,79 +155,62 @@ public class PersistenciaPartidos {
         return socio;
     }
 
-
-    public void guardarPartidos(Club seneca, String carpeta) throws IOException, PersistenciaException {
-        List<PartidoInterno> internos = new ArrayList<>();
-        for (Partido p : seneca.getPartidos()) {
-            if (p instanceof PartidoInterno) {
-                internos.add((PartidoInterno) p);
-            }
-        }
-        guardarListaPartidos(internos, carpeta);
-        guardarJugadores(internos, carpeta);
-        guardarEstadisticas(internos, carpeta);
-    }
-
-    private void guardarListaPartidos(List<PartidoInterno> internos, String carpeta)
-            throws IOException, PersistenciaException {
-        String ruta = carpeta + "/" + ARCHIVO_PARTIDOS;
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta))) {
-            escritor.println("# id;tipo;fecha(AAAA-MM-DD);equipoLocal;equipoVisitante;marcadorLocal;marcadorVisitante");
-            for (int i = 0; i < internos.size(); i++) {
-                PartidoInterno p = internos.get(i);
-                Equipo local = p.getEquiposParticipantes().get(0);
-                Equipo visitante = p.getEquiposParticipantes().get(1);
-                escritor.println((i + 1) + SEPARADOR + TIPO_INTERNO + SEPARADOR + textoDesdeFecha(p.getFecha())
-                        + SEPARADOR + local.getNombre() + SEPARADOR + visitante.getNombre()
-                        + SEPARADOR + p.getMarcadorLocal() + SEPARADOR + p.getMarcadorVisitante());
-            }
-        } catch (IOException e) {
-            throw new PersistenciaException("No se pudo guardar " + ruta + ". Error: " + e.getMessage());
-        }
-    }
-
-    private void guardarJugadores(List<PartidoInterno> internos, String carpeta)
-            throws IOException, PersistenciaException {
-        String ruta = carpeta + "/" + ARCHIVO_JUGADORES;
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta))) {
-            escritor.println("# idPartido;loginSocio");
-            for (int i = 0; i < internos.size(); i++) {
-                for (Socio s : internos.get(i).getParticipantes()) {
-                    escritor.println((i + 1) + SEPARADOR + s.getLogin());
+    public void guardarPartidos(Club seneca, String carpeta) throws PersistenciaException {
+        List<String> partidos = new ArrayList<>();
+        List<String> jugadores = new ArrayList<>();
+        List<String> estadisticas = new ArrayList<>();
+        List<Partido> lista = seneca.getPartidos();
+        for (int i = 0; i < lista.size(); i++) {
+            Partido p = lista.get(i);
+            String id = String.valueOf(i + 1);
+            partidos.add(lineaPartido(id, p));
+            for (Socio s : p.getParticipantes()) {
+                jugadores.add(ArchivoTexto.unir(id, s.getLogin()));
+                EstadisticaPartido e = p.getEstadistica(s);
+                if (e != null) {
+                    estadisticas.add(lineaEstadistica(id, s, e));
                 }
             }
-        } catch (IOException e) {
-            throw new PersistenciaException("No se pudo guardar " + ruta + ". Error: " + e.getMessage());
         }
+        ArchivoTexto.escribir(carpeta, ARCHIVO_PARTIDOS,
+                "# id;INTERNO;fecha;equipoLocal;equipoVisitante;marcadorLocal;marcadorVisitante"
+                        + " | id;COMPETENCIA;fecha;equipoClub;competencia;equipoExterno;golesClub;golesRival;LOCAL/VISITANTE;escenario",
+                partidos);
+        ArchivoTexto.escribir(carpeta, ARCHIVO_JUGADORES, "# idPartido;loginSocio", jugadores);
+        ArchivoTexto.escribir(carpeta, ARCHIVO_ESTADISTICAS,
+                "# idPartido;loginSocio;FUTBOL;goles;asistencias;amarillas;roja | BALONCESTO;puntos;rebotes | VOLEIBOL;aces;bloqueos",
+                estadisticas);
     }
 
-    private void guardarEstadisticas(List<PartidoInterno> internos, String carpeta)
-            throws IOException, PersistenciaException {
-        String ruta = carpeta + "/" + ARCHIVO_ESTADISTICAS;
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta))) {
-            escritor.println("# idPartido;loginSocio;FUTBOL;goles;asistencias;amarillas;roja");
-            for (int i = 0; i < internos.size(); i++) {
-                PartidoInterno p = internos.get(i);
-                for (Socio s : p.getParticipantes()) {
-                    EstadisticaPartido e = p.getEstadistica(s);
-                    if (e instanceof EstadisticaFutbol) {
-                        EstadisticaFutbol f = (EstadisticaFutbol) e;
-                        escritor.println((i + 1) + SEPARADOR + s.getLogin() + SEPARADOR + TIPO_FUTBOL
-                                + SEPARADOR + f.getGoles() + SEPARADOR + f.getAsistencias()
-                                + SEPARADOR + f.getTarjetasAmarillas() + SEPARADOR + f.isTarjetasRojas());
-                    }
-                }
-            }
-        } catch (IOException e) {
-            throw new PersistenciaException("No se pudo guardar " + ruta + ". Error: " + e.getMessage());
+    private String lineaPartido(String id, Partido p) {
+        String fecha = p.getFechaLocal().toString();
+        if (p instanceof PartidoCompetencia) {
+            PartidoCompetencia c = (PartidoCompetencia) p;
+            return ArchivoTexto.unir(id, PartidoCompetencia.TIPO, fecha, c.getEquipoClub().getNombre(),
+                    c.getCompetencia().getNombre(), c.getEquipoExterno().getNombre(),
+                    c.golesAFavor(c.getEquipoClub()), c.golesEnContra(c.getEquipoClub()),
+                    c.isClubEsLocal() ? LOCAL : "VISITANTE", c.getEscenario());
         }
+        PartidoInterno interno = (PartidoInterno) p;
+        return ArchivoTexto.unir(id, PartidoInterno.TIPO, fecha, interno.getLocal().getNombre(),
+                interno.getVisitante().getNombre(), p.getMarcadorLocal(), p.getMarcadorVisitante());
+    }
+
+    private String lineaEstadistica(String id, Socio s, EstadisticaPartido e) {
+        if (e instanceof EstadisticaBaloncesto) {
+            EstadisticaBaloncesto b = (EstadisticaBaloncesto) e;
+            return ArchivoTexto.unir(id, s.getLogin(), TIPO_BALONCESTO, b.getPuntos(), b.getRebotes());
+        }
+        if (e instanceof EstadisticaVoleibol) {
+            EstadisticaVoleibol v = (EstadisticaVoleibol) e;
+            return ArchivoTexto.unir(id, s.getLogin(), TIPO_VOLEIBOL, v.getAces(), v.getBloques());
+        }
+        EstadisticaFutbol f = (EstadisticaFutbol) e;
+        return ArchivoTexto.unir(id, s.getLogin(), TIPO_FUTBOL, f.getGoles(), f.getAsistencias(),
+                f.getTarjetasAmarillas(), f.isTarjetasRojas());
     }
 
     private Date fechaDesdeTexto(String texto) {
         return Date.from(LocalDate.parse(texto).atStartOfDay(ZoneId.systemDefault()).toInstant());
-    }
-
-    private String textoDesdeFecha(Date fecha) {
-        return fecha.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().toString();
     }
 }

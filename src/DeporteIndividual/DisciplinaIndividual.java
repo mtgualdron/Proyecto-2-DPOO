@@ -90,4 +90,9 @@ public class DisciplinaIndividual {
     public List<InscripcionIndividual> getInscripciones() {
         return Collections.unmodifiableList(inscripciones);
     }
+
+    @Override
+    public String toString() {
+        return nombre;
+    }
 }

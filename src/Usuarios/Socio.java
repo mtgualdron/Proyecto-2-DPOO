@@ -30,6 +30,7 @@ public class Socio extends Usuario {
    private final List<PuntajeRanking> rankings;
    private final List<Reserva> reservas;
    private final List<Partido> partidos;
+   private boolean activo;
 
    public Socio(String login, String contrasena, int edad) throws ClubException {
 	      super(login, contrasena);
@@ -44,7 +45,21 @@ public class Socio extends Usuario {
 	        this.rankings = new ArrayList<>();
 	        this.reservas = new ArrayList<>();
 	        this.partidos = new ArrayList<>();
+	        this.activo = true;
 	    }
+
+   @Override
+   public String getRol() {
+	   return "Socio";
+   }
+
+   public boolean isActivo() {
+	   return activo;
+   }
+
+   public void setActivo(boolean activo) {
+	   this.activo = activo;
+   }
 
    public boolean isFisicoApto() {
 	return fisicoApto;
@@ -271,6 +286,24 @@ public class Socio extends Usuario {
 
     public void recibirBebidaCaliente(){
         this.bebidaCalienteActiva = true;
+    }
+
+    public List<Equipo> getEquipos() {
+        List<Equipo> equipos = new ArrayList<>();
+        for (ComposicionEquipo c : composicion) {
+            equipos.add(c.getEquipo());
+        }
+        return equipos;
+    }
+
+    public List<Reserva> getReservasVigentes(LocalDateTime desde) {
+        List<Reserva> vigentes = new ArrayList<>();
+        for (Reserva r : reservas) {
+            if (r.getFin().isAfter(desde)) {
+                vigentes.add(r);
+            }
+        }
+        return vigentes;
     }
 }
     

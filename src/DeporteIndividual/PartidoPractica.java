@@ -1,7 +1,7 @@
 package DeporteIndividual;
 
-
 import Excepciones.ClubException;
+import Partidos.ResultadoPartido;
 import Usuarios.Socio;
 
 import java.time.LocalDate;
@@ -16,6 +16,7 @@ public class PartidoPractica {
     private final LocalDate fecha;
     private final List<EstadisticaDisciplina> estadisticas;
     private boolean jugado;
+    private Socio ganador;
 
     public PartidoPractica(DisciplinaIndividual disciplina, Socio a, Socio b, LocalDate fecha) throws ClubException {
         if (disciplina == null || a == null || b == null) {
@@ -78,7 +79,6 @@ public class PartidoPractica {
         estadisticas.add(e);
     }
 
-   
     public void actualizarRanking(Socio ganador) throws ClubException {
         if (jugado) {
             throw new ClubException("El resultado de este partido ya fue registrado, ¡no se puede repetir!");
@@ -86,10 +86,38 @@ public class PartidoPractica {
         if (ganador == null || !jugadores.contains(ganador)) {
             throw new ClubException("El ganador debe ser uno de los dos jugadores del partido.");
         }
-        Socio perdedor = jugadores.get(0) == ganador ? jugadores.get(1) : jugadores.get(0);
-        ganador.obtenerRanking(disciplina).actualizar(true);
-        perdedor.obtenerRanking(disciplina).actualizar(false);
+        Socio perdedor = getRival(ganador);
+        ganador.obtenerRanking(disciplina).actualizar(true, fecha);
+        perdedor.obtenerRanking(disciplina).actualizar(false, fecha);
+        this.ganador = ganador;
         jugado = true;
+    }
+
+    public boolean participa(Socio s) {
+        return jugadores.contains(s);
+    }
+
+    public Socio getRival(Socio s) {
+        if (!participa(s)) {
+            return null;
+        }
+        return jugadores.get(0) == s ? jugadores.get(1) : jugadores.get(0);
+    }
+
+    public ResultadoPartido resultadoPara(Socio s) {
+        if (!jugado || !participa(s)) {
+            return null;
+        }
+        return ganador == s ? ResultadoPartido.VICTORIA : ResultadoPartido.DERROTA;
+    }
+
+    public EstadisticaDisciplina getEstadistica(Socio s) {
+        for (EstadisticaDisciplina e : estadisticas) {
+            if (e.getJugador() == s) {
+                return e;
+            }
+        }
+        return null;
     }
 
     public List<Socio> getJugadores() {
@@ -110,5 +138,14 @@ public class PartidoPractica {
 
     public boolean isJugado() {
         return jugado;
+    }
+
+    public Socio getGanador() {
+        return ganador;
+    }
+
+    @Override
+    public String toString() {
+        return fecha + " · " + disciplina.getNombre() + ": " + jugadores.get(0).getLogin() + " vs " + jugadores.get(1).getLogin();
     }
 }

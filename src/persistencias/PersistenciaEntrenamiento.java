@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.io.PrintWriter;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -42,7 +43,7 @@ public class PersistenciaEntrenamiento {
             throws IOException, PersistenciaException {
         Map<String, SesionesEntrenamiento> sesionesPorId = new HashMap<>();
         String ruta = carpeta + "/" + ARCHIVO_SESIONES;
-        try (BufferedReader reader = new BufferedReader(new FileReader(ruta))) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(ruta, StandardCharsets.UTF_8))) {
             String linea;
             while ((linea = reader.readLine()) != null) {
                 linea = linea.trim();
@@ -83,7 +84,7 @@ public class PersistenciaEntrenamiento {
     private void cargarConvocados(Club seneca, String carpeta, Map<String, SesionesEntrenamiento> sesionesPorId)
             throws IOException, PersistenciaException {
         String ruta = carpeta + "/" + ARCHIVO_CONVOCADOS;
-        try (BufferedReader reader = new BufferedReader(new FileReader(ruta))) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(ruta, StandardCharsets.UTF_8))) {
             String linea;
             while ((linea = reader.readLine()) != null) {
                 linea = linea.trim();
@@ -107,7 +108,7 @@ public class PersistenciaEntrenamiento {
     private void cargarAsistencias(Club seneca, String carpeta, Map<String, SesionesEntrenamiento> sesionesPorId)
             throws IOException, PersistenciaException {
         String ruta = carpeta + "/" + ARCHIVO_ASISTENCIAS;
-        try (BufferedReader reader = new BufferedReader(new FileReader(ruta))) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(ruta, StandardCharsets.UTF_8))) {
             String linea;
             while ((linea = reader.readLine()) != null) {
                 linea = linea.trim();
@@ -166,7 +167,7 @@ public class PersistenciaEntrenamiento {
     private void guardarSesiones(List<SesionesEntrenamiento> sesiones, String carpeta)
             throws IOException, PersistenciaException {
         String ruta = carpeta + "/" + ARCHIVO_SESIONES;
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta))) {
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta, StandardCharsets.UTF_8))) {
             escritor.println("# id;fecha;hora;duracionMinutos;loginEntrenador;instalacion");
             for (int i = 0; i < sesiones.size(); i++) {
                 SesionesEntrenamiento s = sesiones.get(i);
@@ -182,7 +183,7 @@ public class PersistenciaEntrenamiento {
     private void guardarConvocados(List<SesionesEntrenamiento> sesiones, String carpeta)
             throws IOException, PersistenciaException {
         String ruta = carpeta + "/" + ARCHIVO_CONVOCADOS;
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta))) {
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta, StandardCharsets.UTF_8))) {
             escritor.println("# idSesion;loginSocio");
             for (int i = 0; i < sesiones.size(); i++) {
                 for (Socio s : sesiones.get(i).getJugConvocados()) {
@@ -197,7 +198,7 @@ public class PersistenciaEntrenamiento {
     private void guardarAsistencias(List<SesionesEntrenamiento> sesiones, String carpeta)
             throws IOException, PersistenciaException {
         String ruta = carpeta + "/" + ARCHIVO_ASISTENCIAS;
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta))) {
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(ruta, StandardCharsets.UTF_8))) {
             escritor.println("# idSesion;loginSocio;estado(ASISTIO/FALLO);nota(-1 si no hay);comentario");
             for (int i = 0; i < sesiones.size(); i++) {
                 for (Asistencia a : sesiones.get(i).getAsistencias()) {

@@ -1,16 +1,19 @@
 package Partidos;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
-import Usuarios.Socio;
 import DeporteConjunto.DeporteConjunto;
 import DeporteConjunto.Equipo;
+import Excepciones.ClubException;
+import Usuarios.Socio;
 
 public abstract class Partido {
 
-	// atributos
     private Date fecha;
     private int marcadorLocal;
     private int marcadorVisitante;
@@ -19,7 +22,6 @@ public abstract class Partido {
     private List<Socio> participantes;
     protected List<Equipo> equiposParticipantes;
 
-    // construtctor
     public Partido(Date fecha, DeporteConjunto deporte) {
         this.fecha = fecha;
         this.deporte = deporte;
@@ -28,10 +30,21 @@ public abstract class Partido {
         this.estadisticas = new ArrayList<EstadisticaPartido>();
         this.participantes = new ArrayList<Socio>();
     }
-    
-    // metodos  
+
+    public abstract String getTipo();
+
+    public abstract boolean juegaDeLocal(Equipo equipo);
+
+    public abstract String getNombreLocal();
+
+    public abstract String getNombreVisitante();
+
     public Date getFecha() {
         return fecha;
+    }
+
+    public LocalDate getFechaLocal() {
+        return fecha == null ? null : fecha.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
     }
 
     public void setFecha(Date fecha) {
@@ -45,70 +58,108 @@ public abstract class Partido {
     public int getMarcadorVisitante() {
         return marcadorVisitante;
     }
-    
-    public DeporteConjunto getDeporte() { 
-        return deporte; 
-    }
-    
-    public void setDeporte(DeporteConjunto deporte) { 
-        this.deporte = deporte; 
-    }
-    
-    public List<Socio> getParticipantes() { 
-        return participantes; 
-    }
-    
-    public void agregarParticipante(Socio socio) { 
-        this.participantes.add(socio); 
+
+    public String getMarcador() {
+        return marcadorLocal + " - " + marcadorVisitante;
     }
 
-    	
+    public DeporteConjunto getDeporte() {
+        return deporte;
+    }
+
+    public void setDeporte(DeporteConjunto deporte) {
+        this.deporte = deporte;
+    }
+
+    public List<Socio> getParticipantes() {
+        return participantes;
+    }
+
+    public void agregarParticipante(Socio socio) {
+        if (socio != null && !participantes.contains(socio)) {
+            this.participantes.add(socio);
+        }
+    }
+
+    public List<Equipo> getEquiposParticipantes() {
+        if (equiposParticipantes == null) {
+            return Collections.emptyList();
+        }
+        return Collections.unmodifiableList(equiposParticipantes);
+    }
+
+    public boolean participa(Equipo equipo) {
+        return equiposParticipantes != null && equiposParticipantes.contains(equipo);
+    }
+
     public boolean puedeJugarse(Equipo equipo) {
-     /** Restricción de mínimo (7 fútbol, 5 baloncesto, 6 voleibol)  */
-    
-            if (equiposParticipantes == null || equiposParticipantes.isEmpty()) {
+        if (equiposParticipantes == null || equiposParticipantes.isEmpty()) {
+            return false;
+        }
+        for (Equipo e : equiposParticipantes) {
+            if (e != null && !e.cumpleMinimoJugadores()) {
                 return false;
             }
-            for (Equipo e : equiposParticipantes) {
-                if (e != null && !e.cumpleMinimoJugadores()) {
-                    return false; 
-                }
-            }
-
-            return true; 
         }
+        return true;
+    }
 
     public void registrarMarcador(int local, int visitante) {
-    	/** marcador final de cada partido y sin empate en baloncesto ni voleibol. En voleibol el marcador son sets */
-        
-    	this.marcadorLocal = local;
+        if (local < 0 || visitante < 0) {
+            throw new ClubException("El marcador no puede tener valores negativos.");
+        }
+        if (local == visitante && deporte != null && !deporte.permiteEmpate()) {
+            throw new ClubException("Un partido de " + deporte.getNombre() + " no puede terminar en empate.");
+        }
+        this.marcadorLocal = local;
         this.marcadorVisitante = visitante;
     }
 
     public boolean hayEmpate() {
-    	/** puntos de liga: en fútbol el empate da 1 punto */
-    	
         return this.marcadorLocal == this.marcadorVisitante;
     }
 
+    public int golesAFavor(Equipo equipo) {
+        return juegaDeLocal(equipo) ? marcadorLocal : marcadorVisitante;
+    }
+
+    public int golesEnContra(Equipo equipo) {
+        return juegaDeLocal(equipo) ? marcadorVisitante : marcadorLocal;
+    }
+
+    public ResultadoPartido resultadoPara(Equipo equipo) {
+        if (!participa(equipo)) {
+            return null;
+        }
+        int favor = golesAFavor(equipo);
+        int contra = golesEnContra(equipo);
+        if (favor > contra) {
+            return ResultadoPartido.VICTORIA;
+        }
+        if (favor < contra) {
+            return ResultadoPartido.DERROTA;
+        }
+        return ResultadoPartido.EMPATE;
+    }
+
     public EstadisticaPartido getEstadistica(Socio socio) {
-    	 /**Devuelve null si el jugador no tiene estadística */
-    	for (EstadisticaPartido estadistica : estadisticas) {
-            if (estadistica.getSocio().equals(socio)) 
-   
-            	return estadistica;
+        for (EstadisticaPartido estadistica : estadisticas) {
+            if (estadistica.getSocio().equals(socio)) {
+                return estadistica;
+            }
         }
         return null;
     }
-    // agregar metodo
-    public boolean corresponde(EstadisticaPartido estadistica) { 
+
+    public List<EstadisticaPartido> getEstadisticas() {
+        return Collections.unmodifiableList(estadisticas);
+    }
+
+    public boolean corresponde(EstadisticaPartido estadistica) {
         if (estadistica == null || this.deporte == null) {
             return false;
         }
-        
         String nombreDeporte = this.deporte.getNombre();
-        
-        // Validar según el deporte del partido
         if (nombreDeporte.equalsIgnoreCase(DeporteConjunto.FUTBOL) && estadistica instanceof EstadisticaFutbol) {
             return true;
         }
@@ -118,22 +169,43 @@ public abstract class Partido {
         if (nombreDeporte.equalsIgnoreCase(DeporteConjunto.VOLEIBOL) && estadistica instanceof EstadisticaVoleibol) {
             return true;
         }
-        
-        return false; 
+        return false;
     }
 
     public void registrarEstadistica(EstadisticaPartido estadistica) {
-    	// pendiente descripcion
-    	   if (estadistica == null)
-               throw new IllegalArgumentException("La estadística es obligatoria");
-           if (!participantes.contains(estadistica.getSocio()))
-               throw new IllegalArgumentException("El jugador no participó en el partido");
-           if (getEstadistica(estadistica.getSocio()) != null)
-               throw new IllegalArgumentException("El jugador ya tiene estadística en este partido");
-           if (!corresponde(estadistica)) // REVISAR
-               throw new IllegalArgumentException("La estadística no corresponde al deporte");
+        if (estadistica == null) {
+            throw new IllegalArgumentException("La estadística es obligatoria");
+        }
+        if (!participantes.contains(estadistica.getSocio())) {
+            throw new IllegalArgumentException("El jugador no participó en el partido");
+        }
+        if (getEstadistica(estadistica.getSocio()) != null) {
+            throw new IllegalArgumentException("El jugador ya tiene estadística en este partido");
+        }
+        if (!corresponde(estadistica)) {
+            throw new IllegalArgumentException("La estadística no corresponde al deporte");
+        }
+        estadistica.setPartido(this);
         this.estadisticas.add(estadistica);
     }
-    
-    
+
+    public EstadisticaPartido obtenerOCrearEstadistica(Socio socio) {
+        EstadisticaPartido existente = getEstadistica(socio);
+        if (existente != null) {
+            return existente;
+        }
+        EstadisticaPartido nueva = EstadisticaPartido.crearPara(this, socio);
+        registrarEstadistica(nueva);
+        return nueva;
+    }
+
+    public String getDescripcion() {
+        return getNombreLocal() + " vs " + getNombreVisitante();
+    }
+
+    @Override
+    public String toString() {
+        LocalDate f = getFechaLocal();
+        return (f == null ? "" : f + " · ") + getDescripcion() + " (" + getMarcador() + ")";
+    }
 }

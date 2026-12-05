@@ -77,5 +77,9 @@ public class Articulo {
     }
 
         
-    }
 
+    @Override
+    public String toString() {
+        return nombre;
+    }
+}

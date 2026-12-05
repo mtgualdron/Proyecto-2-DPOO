@@ -1,0 +1,5 @@
+# loginEmpleado;estado(PENDIENTE/APROBADA);descripcion
+coach;PENDIENTE;Conos y escaleras de agilidad
+fisio;PENDIENTE;Bandas elásticas de resistencia
+coach2;APROBADA;Bebida isotónica en la cafetería
+coach;APROBADA;Balones de entrenamiento talla 5

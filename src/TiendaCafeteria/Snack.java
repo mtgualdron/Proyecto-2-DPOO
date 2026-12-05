@@ -51,5 +51,9 @@ public class Snack {
     public void setAlergenos(List<String> alergenos) {
         this.alergenos = alergenos;
     }
-}
 
+    @Override
+    public String toString() {
+        return nombre;
+    }
+}

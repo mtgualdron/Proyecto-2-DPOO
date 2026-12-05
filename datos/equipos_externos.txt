@@ -1,0 +1,9 @@
+# competencia;nombreEquipo;clubOInstitucion
+Liga Universitaria de Fútbol;Tigres;Instituto Andino
+Liga Universitaria de Fútbol;Cóndores;Universidad Central del Valle
+Liga Universitaria de Fútbol;Toros;Colegio Mayor de Oriente
+Liga Universitaria de Fútbol;Linces;Corporación Universitaria del Sur
+Copa Interclubes;Atlético Sabana;Club Sabana
+Copa Interclubes;Real Cordillera;Club Cordillera
+Torneo Universitario de Baloncesto;Gigantes;Instituto Andino
+Torneo Universitario de Baloncesto;Titanes;Universidad Central del Valle
